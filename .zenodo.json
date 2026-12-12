@@ -1,0 +1,39 @@
+{
+  "title": "Fourier concentration of DNFs with overlapping terms",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "language": "eng",
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>For a DNF of width w and read k, the logarithm of the number of Fourier coefficients needed to capture all but ε of the squared mass is O((w + log(2k) log log(4k)) log(2/ε)). The same estimate holds with log(2t) in place of w for t terms of arbitrary widths. A moment bound for the complement indicator gives linear Fourier entropy throughout the range log(2k) = O(w/log(2w)). The concentration and entropy bounds extend to an arbitrary set of high-read variables that occurs sparsely within each term.</p><p>Bounds on higher codegrees can replace a bound on read. In particular, bounded pair codegree implies entropy O(log(2t)) and the conjectured concentration at every inverse polynomial accuracy. The proof controls conditional hit probabilities of signed extensions and recovers the spectrum from complementary restrictions with a small omitted mass. A gated construction shows that shallow adaptive queries followed by low-read DNFs cannot in general approximate these formulas.</p><p>For any number of independent width-w terms whose individual hit probabilities depend only on input Hamming weight, the width-linear concentration bound holds simultaneously at all accuracies with probability at least 1 − O(2<sup>−cw</sup>). This includes uniform monotone terms on w² variables. Related bounds hold for uniform sampling without replacement from permutation-invariant families and for independent terms of different widths.</p>",
+  "keywords": [
+    "Fourier analysis of Boolean functions",
+    "Mansour's conjecture",
+    "DNF formulas",
+    "Fourier entropy",
+    "hypercontractivity",
+    "hypergraph codegrees"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/mansour-dnf-exponential-read-codegree-and-random",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}

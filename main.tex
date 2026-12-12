@@ -1,0 +1,2112 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=6.32in,textheight=8.94in,headheight=15pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,array,enumitem,fancyhdr,xcolor,hyperref}
+\definecolor{inkblue}{RGB}{18,65,104}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  pdftitle={Fourier concentration of DNFs with overlapping terms},
+  pdfauthor={Peiwei Wu and Qian Peng}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small P. Wu and Q. Peng}
+\fancyhead[R]{\small Fourier concentration of DNFs}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{leftmargin=*,itemsep=3pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathcal F}
+\newcommand{\wh}{\widehat}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title{Fourier concentration of DNFs with overlapping terms}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How much overlap between the terms of a DNF is compatible with Mansour's
+conjectured Fourier concentration? For width \(w\) and read \(k\), we prove
+that \(2^{O((w+\log(2k)\log\log(4k))\log(2/\eps))}\) coefficients
+capture all but \(\eps\) of the squared Fourier mass. The same estimate
+holds with \(w\) replaced by \(\log(2t)\) for \(t\) terms of arbitrary
+lengths. The linear exponent persists when arbitrarily many variables of
+unbounded read occur sparsely in each term. We also obtain bounds under
+higher codegree constraints alone. In particular, bounded pair codegree
+gives entropy \(O(\log(2t))\) and the conjectured exponent at every
+inverse polynomial accuracy. The proofs recover the spectrum from
+complementary restrictions even when the retained frequencies depend on
+the fixed bits. Finally, for independent random terms with symmetric hit
+probabilities we prove the width-linear bound simultaneously at all
+accuracies with exponentially high probability. This includes \(2^w\)
+random monotone terms on \(w^2\) variables.
+\end{abstract}
+
+\section{Introduction}
+
+A conjunction on \(w\) variables has exactly \(2^w\) Fourier coefficients.
+What happens when we take the disjunction of many such conjunctions?
+A single new term can change almost every coefficient. At the same time,
+on most inputs many terms may be redundant. Mansour's conjecture
+\cite{M94,M95} asks for a bound on the number of coefficients needed to
+approximate the resulting function. In its quantitative size form the
+target is \((2t)^{O(\log(2/\eps))}\) for a disjunction of \(t\) terms.
+The corresponding width target is \(2^{O(w\log(2/\eps))}\).
+
+The classical width bound has an extra factor \(\log(2w)\) in the
+exponent \cite{M95}. A restriction leaving a fraction of order \(1/w\)
+of the variables free typically gives a shallow decision tree.
+A particular degree-\(j\) coefficient, however, survives intact with
+probability only \((O(1)/w)^j\). At the relevant degrees
+\(j=O(w\log(2/\eps))\), paying for this event incurs precisely the
+extra logarithm. We instead keep track of the part of a frequency that
+falls on each side of a partition. The two parts jointly specify the
+frequency, even though neither part need be the whole frequency.
+
+\subsection{Conventions and results}
+
+Inputs are uniform on \(\{0,1\}^n\). A term \(T\) specifies bits on a
+subset of the coordinates. We also write \(T\) for its indicator and,
+in set operations, its support. Terms may have either polarity at any
+variable. We remove contradictions and repeated literals. An empty term
+or an empty disjunction gives a constant. For a DNF put
+\[
+ d=\bigvee_i T_i,\qquad h=1-d=\prod_i(1-T_i),\qquad f=1-2h .
+\]
+For \(S\subseteq[n]\), let \(\chi_S(z)=(-1)^{\sum_{i\in S}z_i}\).
+For a real function \(g\) write
+\[
+ \wh g(S)=\E_z g(z)\chi_S(z),\quad M_p(g)=\sum_S|\wh g(S)|^p,\quad
+ N_\eps(g)=\min\bigg\{|\F|:\sum_{S\notin\F}\wh g(S)^2\le\eps\bigg\}.
+\]
+Independence and dimension give an orthonormal basis. Parseval shows
+that \(P(S)=\wh f(S)^2\) is a probability law and that orthogonal
+projection minimizes squared error on a given support. For signs,
+disagreement \(\tau\) gives squared error \(4\tau\). We write
+\[
+ H_f=\sum_{P(S)>0}P(S)\log\frac1{P(S)},\qquad I(f)=\sum_S|S|P(S).
+\]
+All logarithms have base two except \(\ln\). Throughout,
+\(0<\eps\le1/2\), \(L=\log(2/\eps)\), and \(x\) denotes either the
+width bound \(w\ge1\) or \(s=\log(2t)\) for at most \(t\ge1\) terms
+of arbitrary widths. The factor two accommodates a single term, whose
+sign can already have four nonzero coefficients. For \(z\ge1\) define
+\[
+ \Phi(z)=z\log(2z),\qquad \Psi(z)=\Phi(z)[\log(2\log(2z))]^2 .
+\]
+The constants \(c,C>0\) and those in \(\lesssim\) are absolute unless
+indicated otherwise and may change from line to line.
+
+The \emph{read} of a variable counts the terms containing it in either
+polarity. The term graph joins two terms sharing a variable, irrespective
+of sign. Its closed neighborhoods include the term itself.
+
+\begin{theorem}[Exponential read]\label{thm:read}
+Suppose the maximum read is at most \(k\ge1\).
+For width at most \(w\), put \(a=\lceil\log\max\{2,wk\}\rceil\)
+and \(A=w+\Phi(a)\). Then
+\begin{equation}\label{eq:width}
+ \log N_\eps(f)\le C A L,\qquad M_{2-c/A}(h)\le1,\qquad H_f\le CA .
+\end{equation}
+More generally any integer \(a\ge1\) giving a closed neighborhood
+bound \(2^a\) suffices. One can replace \(A\) by \(\min\{A,\Phi(w)\}\).
+For at most \(t\) terms put \(u=\log(2k)\) and
+\(A_t=\min\{\Phi(s),s+\Phi(u)\}\). Then
+\begin{equation}\label{eq:size}
+ \log N_\eps(f)\le C A_t L,\qquad M_{2-c/A_t}(f)\le C,\qquad H_f\le C A_t .
+\end{equation}
+\end{theorem}
+
+In particular we obtain the conjectured concentration at all accuracies
+and entropy \(O(x)\) for
+\[
+ k=2^{O(w/\log(2w))}\quad\text{or, respectively,}\quad
+ k=t^{O(1/\log\log(4t))}\quad(t\ge2).
+\]
+Indeed \(\Phi(y+z)\lesssim\Phi(y)+\Phi(z)\) for \(y,z\ge1\), and
+\(\Phi(\log(2w))=O(w)\). The constants here may depend on the constant
+in the read assumption. The next result allows an exceptional set that
+can be much larger than a single term.
+
+\begin{theorem}[Sparse occurrence of high-read variables]\label{thm:core}
+Let \(U\) be a set of variables with \(|U\cap T|\le b\) for every term,
+and suppose each variable outside \(U\) has read at most \(k\), where
+\(b,k\ge1\). With \(A=x+\Phi(b)+\Phi(\log(2k))\),
+\begin{equation}\label{eq:core}
+ \log N_\eps(f)\le C A L,\qquad M_{2-c/A}(f)\le C,\qquad H_f\le CA .
+\end{equation}
+For \(x=w\) also \(M_{2-c/A}(h)\le1\).
+There is no bound on \(|U|\) or on read in \(U\).
+\end{theorem}
+
+In particular \(b,\log(2k)=O(x/\log(2x))\) suffice for the linear
+bounds. A different way to permit high read is to limit the number of
+times a group of variables recurs. The \emph{\(r\)-codegree} is the
+largest number of terms containing any given \(r\) distinct variables,
+ignoring polarity. Read is the case \(r=1\).
+
+\begin{theorem}[Fixed order]\label{thm:fixed}
+For fixed \(r\ge2\), if the \(r\)-codegree is at most \(K\ge1\), then
+\begin{equation}\label{eq:fixed}
+ \begin{aligned}
+  \log N_\eps(f)&=O_r\big((x+\Psi(\log(2KL)))L\big),\\
+  H_f&=O_r\big(x+\Psi(\log(2K))\big).
+ \end{aligned}
+\end{equation}
+\end{theorem}
+
+For fixed \(r\) the linear exponent follows whenever
+\[
+ \log(2KL)=O\left(\frac{x}{\log(2x)[\log(2\log(2x))]^2}\right).
+\]
+In particular
+bounded pair codegree suffices at every inverse polynomial accuracy
+in \(t\). In Section~\ref{sec:affine} we give a family of \(t=q^2\)
+terms with pair codegree one in which \emph{every} variable has read
+\(q\). The correction in \eqref{eq:fixed} depends on the accuracy.
+We obtain no uniform moment at gap \(c/x\) from this estimate.
+
+\begin{theorem}[Variable order]\label{thm:variable}
+For every integer \(r\ge2\) and \(r\)-codegree at most \(K\ge1\), put
+\[
+ B(x,L)=r\log(2K)+r^2\log(2r(x+L)),\quad
+ J(x,L)=\min\{x,L[1+\log(1+x/L)]^2\}.
+\]
+Then
+\begin{equation}\label{eq:var}
+ \begin{aligned}
+ \log N_\eps(f)&\lesssim L\big[x\log(2r)+\Psi(B(x,L))+rJ(x,L)\big],\\
+ H_f&\lesssim x\log(2r)+\Psi(B(x,1)).
+ \end{aligned}
+\end{equation}
+\end{theorem}
+
+For example, when \(r=\lceil\log(2x)\rceil\), \(x\ge2\), and \(K\)
+is polynomial in \(x\), entropy and fixed-error log support are
+\(O(x\log\log(4x))\). In the next result even large codegrees are
+allowed. Symmetry is required of a probability on inputs.
+
+\begin{theorem}[Random terms with symmetric hit probabilities]\label{thm:random}
+Let \(n\ge w\ge1\) and \(t\ge1\). Draw \(t\) independent signed
+width-\(w\) terms from a common law for which
+\(\alpha(z)=\Pr[T(z)=1]\) depends only on \(|z|\), the Hamming weight
+of \(z\). With probability \(1-O(2^{-cw})\) over the formula,
+simultaneously for all \(0<\eps\le1/2\),
+\begin{equation}\label{eq:random}
+ \log N_\eps(f)\le CwL,\qquad M_{2-c/w}(f)\le C,\qquad H_f\le Cw .
+\end{equation}
+The same holds for a uniform sample without replacement of any feasible
+size from a nonempty permutation-invariant set of signed width-\(w\) terms.
+\end{theorem}
+
+\begin{corollary}[Different laws]\label{cor:mixed}
+Conclusion \eqref{eq:random} holds for independent terms of prescribed
+widths \(w/2\le w_i\le w\) if each \(\alpha_i(z)=\Pr[T_i(z)=1]\)
+depends only on \(|z|\). For arbitrary \(1\le w_i\le w\) the expected
+approximation estimate \eqref{eq:mean} below still holds.
+\end{corollary}
+
+The theorem includes uniform positive \(w\)-sets on \(w^2\) bits with
+\(t=2^w\), with or without replacement. It also includes arbitrary
+support laws with independent fair literal signs, since then the hit
+probability is constant. In the independent model one can prescribe
+the number of positive positions separately for every term and use
+uniform ordered samples of distinct coordinates.
+
+\subsection{Relation to previous work}
+
+Klivans, Lee and Wan \cite{KLW} proved concentration for constant read
+and for random formulas. Their random-formula analysis takes polynomially
+many terms in the ambient dimension. Lecomte and Tan
+\cite[Theorems 26, 27 and 30]{LT} proved the general bound
+\(O(w\log\log(k+2)L)\) on log support. For large \(w\) they obtained
+\(O(wL)\) up to read \(\log w/(16\log\log w)\) for mixed widths and
+\(w/(4\log(\ee w))\) for uniform width. Theorem~\ref{thm:read}
+increases the admissible read exponentially in the latter scale, even
+for mixed widths. For example, at \(k=2^{\lfloor w/\log w\rfloor}\)
+their general estimate gives \(O(w\log w\,L)\).
+At size \(t\), any \(k=t^{o(1)}\) gives entropy
+\(o(\log t\log\log t)\) here.
+
+Lecomte and Tan \cite[Section 6.2]{LT} singled out random formulas
+with \(2^w\) terms using only \(w^2\) coordinates. In that regime a
+small set of variables can have many minimal covers by terms. Wu and
+Peng \cite[Proposition 6.1]{WP} obtained an expected moment bound for
+independent uniform literal signs on prescribed supports. The monotone
+model in Theorem~\ref{thm:random} has no randomness in the polarities.
+We use the smooth dependence of hit probabilities on Hamming weight
+to handle the common variables.
+
+For the relation between complement moments and concentration see
+\cite[Theorem 2.1]{WP}. We include the switching and size arguments
+from that framework. Tal's degree tail for depth-\(d\) circuits of
+size \(m\) has scale \(\log^{d-1}m\) \cite{Tal}. At depth two this is
+the desired size scale for degree. One must still control the number
+of frequencies at those degrees. Similarly, DNF sparsification controls
+the number of terms. We use the compression theorem of Lovett, Wu and
+Zhang \cite{LWZ} to reduce the size \emph{before} controlling Fourier
+coefficients.
+
+Our entropy estimates are in terms of representation parameters.
+The Fourier entropy--influence conjecture asks for \(H_f\le C I(f)\).
+Here \(I(f)\) can be much smaller than \(x\). Shmalo
+\cite[Theorem 5.1]{Sh} gives \(H_f\le(41+7\log k)I(f)\) for
+read-\(k\) DNFs. His estimates for sparse linear monotone DNFs of
+uniform width \cite[Theorem~1]{Erasure} concern the entropy of one
+spectral membership bit given all the others. By the chain rule these
+erasure entropies sum to at most \(H_f\).
+Paraashar and Saurabh \cite{PS} bound entropy using
+the spectral norm of a pointwise approximant and, separately, using
+exact nonnegative weighted representations by affine-subspace
+indicators. The ordinary sum of term indicators can exceed one on a
+disjunction. Neither unrestricted Mansour nor the general
+entropy--influence conjecture is settled here.
+
+\subsection{Proof strategy}
+
+A half restriction can leave many terms alive. When read is controlled,
+we group the surviving terms into components. In a typical component a
+small set of coordinates accounts for most of every term. Fixing these
+coordinates leaves narrow terms. The key estimate charges a Fourier
+moment of at most \emph{one} for such a component, so the number of
+components is immaterial. The cost of atypical components is bounded by
+their joint survival probabilities.
+
+For higher codegrees we first replace some families of extensions by
+their common signed patterns. We then separate variables according to
+the total weight of extensions through small sets. On one side the
+number of terms drops enough for induction. On the other side a random
+color class has low surviving read with high probability. A two-sided
+estimate allows us to omit bad spectral mass while undoing the coloring.
+A second, one-sided estimate preserves the coefficient one on the
+recursive cost. These two features prevent losses at successive scales.
+
+The random proof starts instead from an orthogonal expansion in the
+random terms. A summand involves a few terms and a symmetric factor
+on the whole cube. Introducing independent copies lets us truncate
+only the frequencies outside the union of the paired terms while
+preserving orthogonality in expectation.
+
+\section{Fourier estimates on restrictions}\label{sec:tools}
+
+For a sign with \(M_{2-2a}(f)\le C\), \(0<a<1\), one has
+\begin{equation}\label{eq:moment}
+ \log N_\eps(f)\le a^{-1}\log(C/\eps),\qquad H_f\le a^{-1}\log C.
+\end{equation}
+Discard probabilities \(P(S)<(\eps/C)^{1/a}\). Their sum is at most
+\(\eps\), and counting gives the support bound. Apply Jensen to
+\(\E_{S\sim P}P(S)^{-a}\) for entropy. The same threshold on a retained
+set works for a mean moment bound, giving mean loss at most \(\eps\)
+in addition to the omitted mass. The support cap then holds on every
+realization. We use \(M_p(f)\le1+2^pM_p(h)\), obtained by separating
+the constant coefficient.
+
+For live coordinates \(F\), with \(z\) fixed on \(\bar F\), expansion
+on the cube gives
+\begin{equation}\label{eq:fiber}
+ c_V(z)=\wh{g_{F,z}}(V)=
+ \sum_{U\subseteq\bar F}\wh g(V\cup U)\chi_U(z),\qquad V\subseteq F.
+\end{equation}
+Consequently \(\E_z c_V=\wh g(V)\) and
+\(\E_z c_V^2=\sum_U\wh g(V\cup U)^2\).
+
+\begin{lemma}[Switching weights]\label{lem:switch}
+For a width-\(W\) sign or complement indicator \(g\), \(W\ge1\), put
+\(\lambda=1/(64W)\) and
+\(\delta_W=\log(1+\lambda)/\log(1+1/\lambda)\). Then
+\begin{equation}\label{eq:weights}
+ \sum_S\lambda^{|S|}|\wh g(S)|\le 3/2,\qquad
+ \sum_S(1+\lambda)^{|S|}\wh g(S)^2\le 3/2,\qquad
+ M_{2-\delta_W}(g)\le3/2 .
+\end{equation}
+For a complement all three right sides decrease to one. We have
+\(0<\delta_W\le1/2\) and
+\(\delta_W^{-1}\le64W\log(64W+1)\).
+\end{lemma}
+
+\begin{proof}
+We give the restriction encoding for these constants
+\cite[Proposition 3.1]{WP}. Independently leave each bit live with
+probability \(\lambda\), otherwise setting it fairly. In a fixed term
+order take the first term that is still possible, query all its live
+bits in a fixed order and repeat. Stop on satisfaction or exhaustion.
+Let \(D\) be the maximum depth. If \(D\ge j\ge1\), deterministically
+choose a path through the first completed block at depth at least \(j\).
+Its length \(v\) lies in \([j,j+W-1]\). Replace the stars on this path
+by values satisfying the term of each block on its queried bits.
+For each bit record its position in that term, the actual answer and
+a block-end flag.
+
+The first chosen term is now the first forced true term. All preceding
+terms were already falsified. Read the block, restore its actual answers
+and repeat. At each step earlier falsifications persist and every
+then-live bit of the chosen term has been filled to satisfy it. Restoring
+all decoded positions to stars recovers the restriction. There are at
+most \((4W)^v\) records, and the ratio of original to modified
+probabilities is \((2\lambda/(1-\lambda))^v\). Thus
+\[
+ \Pr[D\ge j]\le\sum_{v\ge j}(8W\lambda/(1-\lambda))^v\le4^{-j},
+ \qquad \E 2^D\le1+\sum_{j\ge1}2^{j-1}4^{-j}=3/2 .
+\]
+A leaf indicator is a product of one-bit masks, so has Fourier
+\(\ell_1\) norm one and degree at most \(D\). Summing over leaves
+bounds the restricted norm by \(2^D\). Its expectation dominates the
+first sum in \eqref{eq:weights} by \eqref{eq:fiber} and Jensen.
+The restricted squared sum weighted by \(2^{|V|}\) is also at most
+\(2^D\) by Parseval. Its expectation equals the second sum since
+\(\E_F2^{|S\cap F|}=(1+\lambda)^{|S|}\).
+H\"older with powers \(\delta_W,1-\delta_W\) cancels the weights.
+Products of arbitrarily many disjoint copies of a complement are
+still width-\(W\) complements, and all three sums multiply. Taking
+roots gives the improvement. Finally \(\log(1+\lambda)\ge\lambda\)
+on \([0,1]\) by concavity.
+\end{proof}
+
+\paragraph{Hypercontractivity and its derivative.}
+Write \(T_\rho\) for the multiplier \(\rho^{|S|}\) on Fourier
+coefficients. We use the following forms of the cube inequalities
+\cite[Chapter 9]{OD}, with norms on inputs taken under probability
+measure. For \(q\ge2\) and \(p=q/(q-1)\),
+\begin{equation}\label{eq:cube}
+ \begin{aligned}
+ \|T_{1/\sqrt{q-1}}g\|_q&\le\|g\|_2,\qquad
+ \sum_U(p-1)^{|U|}\wh g(U)^2\le\|g\|_p^2,\\
+ \E g^2\log(g^2/\E g^2)&\le 3\sum_U|U|\wh g(U)^2 .
+ \end{aligned}
+\end{equation}
+Zero summands and the zero function contribute zero. For a fair sign
+\(\xi\), set \(F(t)=(\E|u+t\xi v|^q)^{2/q}\). When \(q>2\) and
+\(u\ne0\), the outer second derivative contributes a nonpositive term,
+so, writing \(Y=u+t\xi v\),
+\[
+ F''(t)\le 2(q-1)v^2(\E|Y|^q)^{2/q-1}\E|Y|^{q-2}
+ \le 2(q-1)v^2
+\]
+by H\"older. As \(F'(0)=0\), this gives
+\(\|u+\xi v\|_q^2\le u^2+(q-1)v^2\), also immediate in the other
+cases. For \(g=g_0+\xi g_1\) apply this to the last bit of \(T_\rho g\)
+with \(\rho=1/\sqrt{q-1}\). The triangle inequality in \(L_{q/2}\)
+bounds the squared norm by \(\|T_\rho g_0\|_q^2+\|T_\rho g_1\|_q^2\).
+Induction gives the first assertion, and self-adjointness and duality
+give the second. Differentiate the squared first inequality from the
+right at \(q=2\), where equality holds. Variation of the norm contributes
+\(\tfrac12\E g^2\ln(g^2/\E g^2)\), and variation of the multiplier
+contributes \(-\sum_U |U|\wh g(U)^2\). The derivatives at zeros follow
+by continuity in these finite sums. Use \(2/\ln 2<3\).
+
+\section{Recovering frequencies from complementary restrictions}\label{sec:lift}
+
+A slice may choose its support after seeing the fixed bits. Consequently
+a small support on each slice need not give a small union of supports.
+The following argument uses the fraction of \emph{squared mass} retained
+in each row of the Fourier matrix. A row whose mass comes from a very
+rare set of fixed assignments is expensive in degree, by
+\eqref{eq:cube}.
+
+\begin{lemma}[Two-sided lift with omitted mass]\label{lem:lift}
+Let \(g\) be a possibly random real function of squared norm one, with
+a possibly random partition of its coordinates into two parts. Put
+\(P(S)=\wh g(S)^2\) and suppose
+\(\E\sum_S 2^{\lambda |S|}P(S)\le D_0\) for some \(\lambda>0\).
+On each side fix the opposite side uniformly, conditional on \(g\) and
+the partition. Choose slice frequencies, allowing auxiliary randomness.
+On each side assume mean omitted mass at most \(\tau\) and
+\(\E\sum_{V\ {\rm kept}}|c_V|^{2(1-b)}\le M\), where \(0<b\le1/2\).
+For \(0<\zeta\le1/2\) one can retain parent frequencies with mean
+omitted mass at most \(2\tau/\zeta\) and
+\begin{equation}\label{eq:lift}
+ \frac1a=\frac2b+1+\frac{12}{\lambda},\qquad
+ \E\sum_{S\ {\rm kept}}P(S)^{1-a}
+ \le\left(\frac{2^{2b}M}{1-\zeta}\right)^{2a/b}D_0^{12a/\lambda}.
+\end{equation}
+If both slices are kept in full, take \(\zeta=0\) and omit nothing.
+\end{lemma}
+
+\begin{proof}
+Condition first on \(g\) and the partition. Write \(S=V\cup U\) and
+view \(P(V,U)\) as a matrix with row and column sums \(R_V,C_U\).
+Ignore zero masses. Keep a row if the retained portion of
+\(\E_z c_V^2=R_V\) is at least \((1-\zeta)R_V\), including auxiliary
+randomness in this expectation. Apply the same rule to columns and
+keep their intersection. For positive \(\zeta\), each rejected row
+loses more than \(\zeta R_V\) in the slice experiment. Summing on
+both sides gives the asserted loss. Define
+\[
+ d_V=\frac{\sum_U P(V,U)|U|}{R_V},\qquad
+ d'_U=\frac{\sum_V P(V,U)|V|}{C_U}.
+\]
+Under the probability law on fixed bits and auxiliary choices with
+density \(Y=c_V^2/R_V\), the mean of \(\log^+Y\) is at most \(3d_V+1\)
+by \eqref{eq:fiber}, \eqref{eq:cube} and
+\(-y\log y\le1\) on \([0,1]\). Further conditioning on slice retention
+in a kept row increases this upper bound to at most \(6d_V+2\).
+Using \(Y^{-b}\ge2^{-b\log^+Y}\) on positive masses and Jensen gives
+\[
+ \E_z\big[|c_V|^{2(1-b)}\ind_{\rm kept\ on\ slice}\big]
+ \ge (1-\zeta) R_V^{1-b}2^{-b(6d_V+2)} .
+\]
+Thus under the joint law of the parent, partition and \(S\sim P\), the
+mean of \(\ind_{\rm row}R_V^{-b}2^{-6bd_V}\) is at most
+\(2^{2b}M/(1-\zeta)\), and likewise for columns. Jensen gives
+\(\E 2^{\lambda d_V},\E 2^{\lambda d'_U}\le D_0\).
+Also \(\E[R_VC_U/P(V,U)]\le1\) by summing over positive entries.
+Multiply the row and column factors to powers \(a/b\) each, the two
+degree factors to powers \(6a/\lambda\) each, and the ratio to power
+\(a\). The product is \(\ind_{\rm kept}P(V,U)^{-a}\). The powers sum
+to one, so H\"older proves \eqref{eq:lift}.
+\end{proof}
+
+\paragraph{The discounted matrix when there are no omissions.}
+The gain from marginalization can also be seen directly. For
+\(p=2-\eta\in(1,2)\) put \(m_{VU}=(1-\eta)^{|V|+|U|}\wh g(V\cup U)^2\),
+and let \(R,C\) now denote its marginals. Dual hypercontractivity in
+\eqref{eq:cube} bounds \(R_V^{p/2}\) by
+\((1-\eta)^{p|V|/2}\E_z|c_V(z)|^p\). Put \(\alpha=4/(4+\eta)\).
+On positive entries
+\[
+ m_{VU}^{\alpha}
+ =(m_{VU}R_V^{-\eta/2})^{\alpha/2}
+  (m_{VU}C_U^{-\eta/2})^{\alpha/2}(R_VC_U)^{1-\alpha}.
+\]
+Thus \(\sum m^\alpha\le
+(\sum R^{p/2}\sum C^{p/2})^{\alpha/2}(\sum m)^{2(1-\alpha)}\).
+The discount is close to one. Lemma~\ref{lem:lift} uses the logarithmic
+derivative to make this type of argument work after omissions.
+
+\begin{corollary}[Dyadic coloring]\label{cor:colors}
+In a width-\(W\) sign DNF fix any designated coordinates uniformly.
+Color the others independently and uniformly with \(m=2^d\) colors.
+For each specified color leave only its coordinates live, fixing the
+rest uniformly. Suppose the retained moment at \(2(1-b)\),
+\(0<b\le1/2\), has bounded absolute mean and the mean omitted mass
+is at most \(\tau\) on each color. On the restriction fixing just
+the designated coordinates there is then a retained moment bounded
+in mean by an absolute constant at \(2(1-a)\), where
+\begin{equation}\label{eq:colors}
+ a^{-1}=O(m/b+Wd),\qquad
+ \text{mean omitted mass}\le[8(d+1)]^d\tau .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Pair colors by prefixes of their \(d\)-bit labels. At depth \(j\) a
+specified prefix contains each eligible coordinate with probability
+\(2^{-j}\). At \(\lambda_j=1/[256(1+2^{-j}W)]\), the expected degree
+moment on this restriction is at most \(3/2\). Indeed
+\eqref{eq:fiber} gives each squared coefficient a multiplier at most
+\[
+ (1+2^{-j}(2^{\lambda_j}-1))^{|S|}\le (1+1/(64W))^{|S|},
+\]
+using \(2^v-1\le v\) on \([0,1]\). Apply Lemma~\ref{lem:switch}.
+Given a parent restriction the next split is independent of the
+values used to fix the other child. Finer labels may be included
+as auxiliary choices.
+
+Use Lemma~\ref{lem:lift} at every split with
+\(\zeta=1/[4(d+1)]\). For exponents \(b_d=b,\ b_0=a\), unrolling gives
+\[
+ b_0^{-1}=m/b+\sum_{j=0}^{d-1}2^j(1+12/\lambda_j)
+          =O(m/b+Wd).
+\]
+In the log moment recursion the coefficients \(2b_j/b_{j+1}\) and
+\(12b_j/\lambda_j\) sum to at most one. Above the maximum of zero,
+the leaf log bound and \(\log(3/2)\), the increase per step is at
+most \(2b_{j+1}+\log(1/(1-\zeta))\). These increments sum to \(O(1)\)
+since \(b_j\le b_{j+1}/2\). The mass loss multiplies by at most
+\(2/\zeta\) per step.
+\end{proof}
+
+We will also need a support estimate with coefficient \emph{one} on
+the logarithm of the slice support. This matters when only one side
+of a partition requires recursion.
+
+\begin{lemma}[One marginal]\label{lem:marginal}
+Fix \(F\) in a width-\(W\) sign DNF. Suppose restrictions to \(F\)
+have mean squared error at most \(\tau\in(0,1/2]\) on supports of
+size at most \(M\ge1\). Then \(S\cap F\), for \(S\sim P\), has
+mass at most \(4\tau\) outside a fixed family of size
+\(M2^{O(W\log(2/\tau))}\).
+\end{lemma}
+
+\begin{proof}
+Let \(D=\lceil128W\log(2/\tau)\rceil\). By \eqref{eq:weights} the
+squared mass above \(D\) is at most \(\tau\). Keep only terms of
+parent degree at most \(D\) in \eqref{eq:fiber}, obtaining \(u_V\).
+Applying \eqref{eq:cube} at \(q=4\) after multiplying degree-\(j\)
+coefficients of \(u_V\) by \(3^{j/2}\) gives
+\(\E u_V^4\le9^D R_V^2\), where \(R_V=\E c_V^2\).
+Let \(\theta=\tau^2/(4M9^D)\). On rows with \(R_V<\theta\), the mean
+sum of \(u_V^2\) captured by the slice supports is bounded by
+\[
+ \left(M\sum_{R_V<\theta}\E u_V^4\right)^{1/2}
+ \le (M9^D\theta)^{1/2}=\tau/2
+\]
+by Cauchy--Schwarz over rows and choices. Since
+\(c_V^2\le2u_V^2+2(c_V-u_V)^2\), captured mass on these rows is at
+most \(3\tau\) in mean. Add the missed mass. The remaining rows
+number at most \(1/\theta\), as required.
+\end{proof}
+
+For two complementary marginals the product of the two fixed families
+misses at most the sum of their losses, by the union bound.
+
+\section{Bounded read and sparse exceptional variables}\label{sec:read}
+
+\subsection{The cost of querying a block}
+
+For \(1<p<2\), the block multiplier of Wu and Peng
+\cite[Proposition~7.1]{WP} bounds the parent moment by
+\(2^{(2-p)|B|}\) times the average child moment after querying a block
+\(B\). We give the one-bit argument here.
+At a queried bit, child coefficients \(u,v\) over one remaining
+frequency produce parent coefficients \((u+v)/2,(u-v)/2\). For
+\(p=2-\eta\), \(0<\eta\le1/2\), concavity and then subadditivity
+of the \(p/2\) power give
+\[
+ \left|\frac{u+v}{2}\right|^p+\left|\frac{u-v}{2}\right|^p
+ \le 2^{1-p/2}\left(\frac{u^2+v^2}{2}\right)^{p/2}
+ \le 2^{1-p}(|u|^p+|v|^p).
+\]
+Thus a query costs a factor at most \(2^\eta\) over the average child
+moment, even if later queries are adaptive.
+
+Fix a width bound \(W\) and a closed neighborhood bound \(D=2^a\)
+as in Theorem~\ref{thm:read}. Set
+\[
+ b_0=64a,\qquad B_0=17b_0,\qquad \delta=\delta_{B_0},\qquad
+ \eta=\min\{1/(1024W),\delta/32\}.
+\]
+In particular \(\eta^{-1}=O(W+\Phi(a))\). Consider a DNF \(d_*\)
+of mean \(\nu\) with complement \(h_*\). Suppose every assignment
+to a specified block of \(v\) variables leaves width at most \(B_0\).
+Then, for \(p=2-\eta\),
+\begin{equation}\label{eq:block}
+ M_p(h_*)\le2^{\eta v},\qquad
+ M_p(d_*)\le2^{\eta v}3^{\eta/\delta}\nu .
+\end{equation}
+Indeed, on a slice where the disjunction has mean \(y\), its complement
+has moment at most one at \(q=2-\delta\) by Lemma~\ref{lem:switch}.
+Changing the constant coefficient bounds the disjunction moment by
+\(1-(1-y)^q+y^q\le3y\). Interpolating by H\"older with its second
+moment \(y\) and applying the query bound proves \eqref{eq:block}.
+Here and below, moments of indicators decrease with the exponent
+since each coefficient has magnitude at most one.
+
+If \(v\le16W\), the multiplier on \(\nu\) is at most
+\(2^{1/64}3^{1/32}<3/2\le p\). For \(0\le y\le1\),
+\[
+ 1-(1-y)^p+y^p\ge p(y-y^2/2)+y^2\ge py
+\]
+by integration of \((1-t)^{p-1}\ge1-t\). Changing the constant back
+gives \(M_p(h_*)\le1\). For general \(v\) we still have
+\(M_p(h_*)\le1+2\cdot2^{\eta v}\nu\).
+An arbitrarily large number of small components can therefore be
+treated without increasing the product of moments.
+
+\subsection{Components surviving a half restriction}
+
+Write \(\mu=\E h\in(0,1)\), \(\ell=\ln(1/\mu)\) and \(p_i=2^{-|T_i|}\).
+Constants are immediate. Greedily color the original term graph \(G\)
+in at most \(D\) colors. Terms in one color are independent and their
+joint avoidance probability is at least \(\mu\). Using \(1-u\le\ee^{-u}\)
+and summing gives \(\sum_i p_i\le D\ell\). Thus at most \(D2^{b_0}\ell\)
+terms are \emph{short}, meaning of width at most \(b_0\).
+
+Leave each variable live independently with probability \(1/2\),
+fixing the others fairly. A term survives if no fixed bit falsifies it,
+including the possibility that it is forced true. Consider the components
+of \(G\) induced by the surviving long terms. We keep the original
+supports for adjacency even after restriction. In each component scan
+in a fixed order, selecting a term exactly when it adds more than
+\(b_0\) variables to the selected union. Write \(J\) for the selection,
+\(j=|J|\), and \(u\) for its union size. Then
+\begin{itemize}
+\item \(j\ge1\), \(u>b_0j\), and every term has at most \(b_0\)
+variables outside the union.
+\item Every unselected term meets a selected term because it is long.
+Mapping each vertex to itself if selected and to such a neighbor otherwise
+maps each edge to a pair at distance at most three. Thus \(J\) is
+connected in \(G^3\), which joins vertices at distance at most three.
+\item If the component touches any original short term, even a falsified
+one, a selected vertex lies within distance two of a short term.
+\end{itemize}
+
+Combine the touching components with the short terms into one factor
+of the restricted complement. Each untouched component supplies its
+own factor. These factors have disjoint variables, so moments multiply.
+In the combined factor fix the free variables in the touching selected
+unions with \(u>16b_0\). Smaller unions already give width at most
+\(17b_0\), and in the larger ones at most \(b_0\) variables per term
+remain. By \eqref{eq:block} the combined cost is at most the product of
+\(2^{\eta u}\) over these larger unions. An untouched component \(C\)
+costs at most one if \(u\le16W\). Otherwise, writing \(p_i(\rho)\)
+for the conditional probability of satisfying \(T_i\), its cost is
+at most \(1+2\cdot2^{\eta u}\sum_{i\in C}p_i(\rho)\) by the union bound.
+
+\paragraph{Averaging over restrictions.}
+For any nonempty \(G^3\)-connected long set \(J\) with \(u>b_0j\)
+let \(E_J\) be the event of joint survival. Use two kinds of records,
+defined before sampling the restriction.
+\begin{enumerate}
+\item If \(u>16b_0\) and some vertex of \(J\) is within distance two
+of a short term, give \(J\) weight \(2^{\eta u}\ind_{E_J}\).
+\item If \(u>16W\), for each long index \(i\) at distance at most
+one from \(J\), give \((J,i)\) weight
+\(2\cdot2^{\eta u}\ind_{E_J}p_i(\rho)\).
+\end{enumerate}
+The support of a record consists of the original union and the marked
+term's variables when present. Bound each charged touching factor
+\(z\) by \(1+z\) and expand. Each choice uses records with disjoint
+supports from distinct components. At a given restriction such a
+collection occurs at most once, because selected vertices identify
+their components and marks specify the summands. Allowing all disjoint
+collections only enlarges this nonnegative sum. For each \emph{fixed}
+disjoint collection the weights \(W_e\) are independent, without
+conditioning on the component decomposition. Hence
+\begin{equation}\label{eq:records}
+ \E_\rho M_p(h_\rho)
+ \le\sum_{\mathcal A\ {\rm disjoint}}\prod_{e\in\mathcal A}\E W_e
+ \le\prod_e(1+\E W_e)\le\exp\left(\sum_e\E W_e\right).
+\end{equation}
+
+A required coordinate survives with probability at most \(3/4\).
+Opposing requirements force it to remain live. For a mark, complete the
+restriction uniformly. Conditional on satisfying \(T_i\), the restriction
+outside that term still has its original law. Consequently
+\[
+ \Pr(E_J)\le(3/4)^u,\qquad
+ \E[\ind_{E_J}p_i(\rho)]\le p_i(3/4)^{u-|T_i|}.
+\]
+Since \(3/4\le2^{-1/3}\), \(\eta\le1/1024\), and for a mark
+\(|T_i|\le W<u/16\), the expected weights are at most \(2^{-u/4}\)
+and \(2p_i2^{-u/4}\), respectively.
+
+There are at most \(D^{6(j-1)}\) connected \(j\)-sets in \(G^3\)
+through a given root. Traverse a spanning tree out and back, using
+at most \(D^3\) choices per step. The first kind has at most
+\(D^3 2^{b_0}\ell\) possible roots, and
+\(2^{-u/4}\le2^{-2b_0}2^{-b_0j/8}\). For the second kind take at
+most \(D\) roots per mark and sum the \(p_i\). The two totals are
+at most, respectively,
+\[
+ \begin{aligned}
+ D^3 2^{-b_0}\ell\sum_{j\ge1}D^{6(j-1)}2^{-b_0j/8}
+    &=D^3 2^{-b_0}\ell\,\frac{D^{-8}}{1-D^{-2}}\le\ell,\\
+ 2D^2\ell\sum_{j\ge1}D^{6(j-1)}2^{-b_0j/4}
+    &=2D^2\ell\,\frac{D^{-16}}{1-D^{-10}}\le\ell .
+ \end{aligned}
+\]
+This uses \(D=2^a\ge2\). We conclude from \eqref{eq:records} that
+\(\E_\rho M_p(h_\rho)\le\mu^{-2}\).
+
+\subsection{Returning to the full cube}
+
+\begin{proof}[Proof of the width assertions in Theorems~\ref{thm:read} and~\ref{thm:core}]
+Apply Lemma~\ref{lem:lift} with \(g=h/\sqrt\mu\), a random half
+partition, no omissions, \(b=\eta/2\) and \(\lambda=1/(64W)\).
+Both sides have mean moment at most \(\mu^{-3}\) by symmetry and
+normalization. Lemma~\ref{lem:switch} gives \(D_0=\mu^{-1}\) as a
+valid bound since \(2^\lambda\le1+\lambda\). Denote the output
+parameter in \eqref{eq:lift} by \(\gamma\). Then
+\(\gamma^{-1}=O(W+\Phi(a))\), and
+\[
+ M_{2-2\gamma}(h)\le C\mu^{-3}.
+\]
+Indeed the powers of the two input bounds in \eqref{eq:lift} sum
+to at most one, and rescaling to \(h\) can only decrease the moment.
+Disjoint copies preserve the width and the closed neighborhood bound.
+Applying the estimate to their product and taking roots removes \(C\).
+Interpolation with \(M_2(h)=\mu\), with weight \(1/4\) at
+\(2-2\gamma\), gives \(M_{2-\gamma/2}(h)\le1\).
+Read \(k\) gives a closed neighborhood bound \(Wk\) by counting
+incidences. Lemma~\ref{lem:switch} supplies the alternative \(\Phi(W)\).
+
+For Theorem~\ref{thm:core} use the deterministic partition \(U,\bar U\).
+Restrictions leaving \(U\) live have width at most \(b\), and those
+leaving \(\bar U\) live have read at most \(k\). By the switching
+bound and the result just proved their complement moments are at most
+one at a common exponent \(2-2b'\) with
+\(1/b'=O(W+\Phi(b)+\Phi(\log(2k)))\). On normalizing, the slice
+bound is at most \(\mu^{-1}\). Apply the same lift and interpolation.
+Tensor powers use the union of the designated sets, keeping the
+per-term cap. Sign conversion and \eqref{eq:moment} finish both claims.
+\end{proof}
+
+\begin{proof}[Proof of the size assertions]
+For a pattern \(T\) on \(v\) bits and any function \(g\), the point-mask
+expansion gives
+\[
+ \|\wh{Tg}\|_p=2^{-v(1-1/p)}\|\wh{g|_{T=1}}\|_p .
+\]
+Each restricted coefficient gives \(2^v\) coefficients of magnitude
+\(2^{-v}\) times its own. Suppose a complement moment is at most one at
+\(p\in[3/2,2)\) for width at most \(W\) under hypotheses preserved by
+deletion and restriction. For \(j\) terms of arbitrary widths, induction
+gives \(\|\wh h\|_p\le(1+2^{-W/3})^j\). Indeed, delete a wider term
+\(T\), obtaining \(h'\). Use \(h=h'-Th'\), the mask formula and the
+induction bound on both \(h'\) and its restriction. The all-narrow
+case starts the induction.
+
+Take \(W=\lceil3s\rceil\). For Theorem~\ref{thm:read} we may use
+\(p=2-c/A_t\), since \(W=O(s)\) and
+\(\Phi(\lceil\log\max(2,Wk)\rceil)\lesssim W+\Phi(\log(2k))\).
+For Theorem~\ref{thm:core} use \(p=2-c/A\) with \(x=s\).
+Decrease \(c\) as necessary. In both cases
+\(\|\wh h\|_p\le(1+1/(2t))^t\le\ee^{1/2}\). Now use
+\eqref{eq:moment}. This argument avoids adding \(L\) to the width,
+which could cost another accuracy factor for very small errors.
+\end{proof}
+
+\paragraph{Adaptive queries.}
+Suppose a depth-\(r\) bit tree reaches complements with
+\(M_{2-\eta}(h_{\rm leaf})\le1\) for a common \(0<\eta\le1/2\).
+Iterating the one-bit bound of Wu and Peng \cite[Proposition~7.1]{WP} gives
+\(M_{2-\eta}(h)\le2^{\eta r}\). Interpolation with \(M_2(h)\le1\)
+at gap \(\eta'=(r+\eta^{-1})^{-1}\) gives
+\(M_{2-\eta'}(h)\le2^{r\eta'}\le2\).
+The entropy and log support costs are \(O(r+\eta^{-1})\) and
+\(O((r+\eta^{-1})L)\), respectively.
+
+\section{A limit of adaptive read reduction}\label{sec:tree}
+
+A large set \(U\) meeting each term once might suggest querying a few
+gates and then changing the representation at each leaf. The following
+example rules this out even for approximation by leaves of arbitrary
+width.
+
+\begin{proposition}[Gated petals]\label{prop:tree}
+Take powers of two \(m\ge8\), \(k\ge2\) and let \(P_{ij}\),
+\(i\in[m], j\in[k]\), be disjoint positive conjunctions, each on
+\(\log(mk)\) fresh bits. With \(m\) additional gates let
+\(d=\bigvee_{i,j} x_i P_{ij}\). Any adaptive bit tree of depth \(D\)
+whose leaves are signed-literal DNFs of read at most \(R\) has
+uniform disagreement \(\delta\) with \(d\) satisfying
+\begin{equation}\label{eq:plant}
+ \frac12-\frac1m\le\frac Dm+\frac Rk+2\delta+4\sqrt{2\delta}.
+\end{equation}
+In particular \(D/m+R/k\le1/8\) forces \(\delta\ge1/1024\).
+The formula has pair codegree one, and the gates form a set \(U\)
+as in Theorem~\ref{thm:core} with both bounds equal to one.
+\end{proposition}
+
+\begin{proof}
+Choose a uniform input \(X\) and independent uniform \(i,j\).
+Let \(X^+\) set gate \(i\) to one. Plant all ones in petal \(ij\)
+of \(X^+\) to obtain \(Y^+\), and let \(Y^-\) reset this gate to zero.
+A union bound gives
+\[
+ \Pr[d(X^+)=0]\ge 1-1/m-(m-1)/(2m)\ge1/2-1/m.
+\]
+On this event \(d(Y^-)=0\) and \(d(Y^+)=1\).
+
+The path on \(X\) touches at most \(D\) of the \(m\) blocks, each
+consisting of a gate and its petals. Unless block \(i\) is touched,
+all four inputs follow that path. If the leaf is correct on the three
+modified inputs, a term witnessing the change from \(Y^-\) to \(Y^+\)
+uses the positive gate \(x_i\) and was false on \(X^+\). Conditional
+on the path and an untouched block \(i\), its petal bits are still fair
+and independent, and \(j\) is uniform. A given term meeting \(a\ge1\)
+petals of that block can become true only if one of them is chosen and
+at least one specified bit in each of the other \(a-1\) petals matches.
+The chance is at most \(a2^{1-a}/k\le1/k\). A term meeting none cannot
+change. At most \(R\) terms can witness the change.
+
+Relative to uniform measure the density of \(X^+\) is at most two.
+Put \(\xi_+=1\) and \(\xi_-=0\). For a fixed choice \(i,j\), planting
+forces \(1+\log(mk)\) bits. Averaging over the \(mk\) choices gives
+density \(2\sum_{i,j}\ind_{\{x_i=\xi_\pm\}}P_{ij}\) for \(Y^\pm\).
+Both densities are bounded by \(2Z\) with
+\(Z=\sum_{i,j}P_{ij}\), \(\E Z=1\), \(\E Z^2\le2\) by independence.
+Cauchy--Schwarz bounds each planted error by \(\sqrt{8\delta}\).
+The union bound proves \eqref{eq:plant}, and
+\(2/1024+4\sqrt{2/1024}<1/4\) gives the numerical claim.
+\end{proof}
+
+For \(m=k=\sqrt t\) this excludes polylogarithmic depth with
+\(t^{o(1)}\) leaf read at sufficiently small constant disagreement.
+
+\section{Reducing a codegree-bounded formula}\label{sec:reduction}
+
+Fix \(r\ge2\) and \(K\ge1\). For a power of two \(\sigma\ge1\)
+and integer \(e\ge1\), let \(F(\sigma,e)\) be the supremum of
+\(\log N_{2^{-e}}(f)\) for \(r\)-codegree at most \(K\) and either
+width at most \(\sigma\) or at most \(2^\sigma\) terms. Theorem~\ref{thm:read}
+gives \(F(\sigma,e)\lesssim e\Phi(\sigma)\). Our purpose is to reduce
+the scale \(\sigma\) by half in a single recursive call. First we
+need both width and size bounds, with width independent of \(e\).
+
+\subsection{Obtaining both bounds}
+
+\paragraph{Compression by mild restrictions.}
+We prove the DNF specialization of Lovett, Wu and Zhang
+\cite[Corollary 1.5]{LWZ}. Order a width-\(w\) formula and let
+\(x_i=\Pr(E_i)\), where \(E_i\) is the event that term \(i\) is
+first satisfied. Leave each coordinate live with probability
+\(\theta\in(0,1)\). Call \(i\) useful if some completion makes it
+first. For a useful index fill the stars in its term to satisfy it.
+This makes it the first forced true term, since a witnessing completion
+exists. The resulting restriction and the subset of filled positions
+in this term recover the index and original restriction. Filling \(j\)
+stars has probability ratio \((2\theta/(1-\theta))^j\). Summing over
+subsets gives expected useful count at most
+\(K_\theta=((1+\theta)/(1-\theta))^w\).
+
+Write \(Y_i=\Pr(E_i\mid\rho)\). Two independent completions of the
+restriction have bitwise sign correlation \(1-\theta\), so
+\[
+ \E Y_i^2=\sum_S(1-\theta)^{|S|}\wh{\ind_{E_i}}(S)^2
+ \le x_i^{2/(2-\theta)}
+\]
+by \eqref{eq:cube}. Cauchy--Schwarz gives
+\(\Pr[Y_i>0]\ge x_i^{1-\beta}\) with \(\beta=\theta/(2-\theta)\).
+Hence \(\sum_i x_i^{1-\beta}\le K_\theta\). Discarding
+\(x_i\le(\tau/K_\theta)^{1/\beta}\) loses at most \(\tau\) in first
+hits and leaves at most \(K_\theta(K_\theta/\tau)^{(1-\beta)/\beta}\)
+terms. For \(0<\tau\le1/2\), choose
+\(1-\theta=\min\{1/2,w/\log(1/\tau)\}\). If \(\log(1/\tau)\le2w\)
+the count is \(2^{O(w)}\). Otherwise
+\((1-\beta)/\beta\le4w/\log(1/\tau)\) and
+\(\log K_\theta\le w\log(2\log(1/\tau)/w)\).
+This gives a sub-DNF with \((2+w^{-1}\log(1/\tau))^{O(w)}\) terms
+at disagreement \(\tau\).
+
+\begin{lemma}[Simultaneous bounds]\label{lem:simultaneous}
+Up to an additive \(O(e)\) in log support, it suffices for
+\(F(\sigma,e)\) to approximate signs with width at most \(W=8\sigma\)
+and at most \(2^{128(\sigma+e)}\) terms at squared error \(2^{-e-12}\),
+retaining the same codegree cap.
+\end{lemma}
+
+\begin{proof}
+In the width case use the preceding argument with \(\theta=1/2\) and
+\(\tau=2^{-e-20}\). At most \((3^\sigma/\tau)^3\) terms remain,
+and the sign error in norm is at most \(2\sqrt\tau\). Deletion
+preserves codegrees.
+
+In the size case recursively expand the complement at a term wider
+than \(W\) as \(h=h'-Th'\). One child deletes the term. The other
+sets it true in \(h'\) and carries a minus sign and its point mask.
+Charge its current width on the still free coordinates to the second
+child only. Stop when all terms are narrow, dropping a branch as soon
+as its total charge \(u\) reaches \(D=8(e+10)\). Keep the original
+indices and use a deterministic choice rule. A stopped path with
+\(j\) charges is determined by their ordered indices, since we delete
+until reaching the next named index and after the last charge delete
+until stopping. There are at most \(2^{\sigma j}\) such lists.
+Masks along a path use disjoint bits, so their product multiplies the
+norm on remaining bits by \(2^{-u/2}\). The sum of dropped norms is
+bounded by
+\[
+ 2^{-D/4}\sum_{j\ge0}2^{\sigma j}2^{-8\sigma j/4}\le2^{1-D/4}.
+\]
+On retained paths convert the narrow sign approximant to a complement
+approximant, adjoining a constant and halving its norm error. The sum
+of norm multipliers is at most
+\(\sum_{j\ge0}2^{\sigma j}2^{-4\sigma j}\le2\).
+Consequently the total error after sign conversion is at most
+\(2^{2-D/4}+2\cdot 2^{-(e+12)/2}\le2^{-e/2}\) in norm.
+There are at most \(\sum_{j\le D/(8\sigma)}2^{\sigma j}=2^{O(e)}\)
+retained paths and each mask expands to at most \(2^D\) characters.
+All restrictions preserve the codegree cap.
+\end{proof}
+
+\subsection{When a signed pattern can replace its extensions}
+
+Survival and satisfaction have different scales. For example, give a
+single gate \(2^{v/2}\) disjoint petals of even width \(v\).
+Conditional on the gate being true, the expected number of petals
+surviving a half restriction is \((3\sqrt2/4)^v\), yet the probability
+of any completed hit is at most \(2^{-v/2}\). Replacing all terms by
+the gate changes the value with probability tending to \(1/2\).
+We use conditional \emph{hit} probabilities first and control survival
+in a separate step.
+
+For a partial assignment \(I\), let \(T\supseteq I\) mean extension
+with matching literal signs and put
+\[
+ A(I)=\sum_{T\supseteq I}2^{-|T\setminus I|}.
+\]
+A large \(A(I)\) can come from petals that overlap one another.
+Choosing a maximal pattern at size-dependent thresholds controls the
+effect of those overlaps.
+
+\begin{lemma}[Signed core replacement]\label{lem:replace}
+Given a width-\(W\) DNF with \(t_0\) terms and an integer \(P_0\ge1\),
+one can increase its indicator pointwise, with disagreement at most
+\(t_0\exp(-2P_0)\), preserving the width, term-count and \(r\)-codegree
+upper bounds. The resulting formula is constant or satisfies
+\begin{equation}\label{eq:weight}
+ \sum_T 2^{-|T|}\le K(32WP_0)^r .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put \(B_j=K(32WP_0)^{r-j}\) for \(0\le j\le r\). If any signed
+pattern \(I\) of size \(j<r\) satisfies \(A(I)>B_j\), choose one
+maximal by inclusion, allowing the empty pattern. Replace all its
+extensions by \(I\). At least two terms are replaced by one and no
+\(r\)-codegree increases. If a petal \(T\setminus I\) is empty there
+is no error. Otherwise condition on \(I\) and consider the probability
+of missing all petals.
+
+Replace the two complementary literal indicators on each remaining bit
+by independent fair indicators, one pair at a time. This can only
+increase the miss probability. With the other indicators fixed, avoidance
+is either impossible or requires zero, one or both members of the pair
+to vanish. Requiring both to vanish increases the probability from
+zero to \(1/4\), and the other cases are unchanged. Petals now give
+increasing events in independent literal indicators.
+
+For a petal \(U\) sum the conditional probabilities, given \(U\), of
+all petals \(V\) sharing a literal with it, including \(U\). If their
+exact common literal set is \(J\) of size \(1\le i<r-j\), the sum
+for that class is at most \(A(I\cup J)\le B_{j+i}\) by maximality.
+For larger intersections choose \(r-j\) shared literals and use the
+unsigned codegree cap for each choice. The resulting bound is
+\[
+ \sum_{i=1}^{r-j}\binom Wi B_{j+i}
+ \le B_j\sum_{i\ge1}(32P_0)^{-i}\le B_j/(16P_0).
+\]
+In the independent experiment opposite literals outside the common
+signed set are separate indicators.
+
+Activate each petal independently with probability \(\theta=4P_0/B_j\le1\).
+In any ordering, consider the event that \(U\) is active and satisfied.
+First condition on avoiding the earlier activated hits sharing no
+literal with \(U\). Its probability stays \(\theta 2^{-|U|}\).
+Given this hit, the remaining coordinates have product law before
+imposing the earlier avoidances. A decreasing event cannot increase
+the conditional probability of an increasing one in product measure.
+Indeed, condition on the last bit and use induction for the conditional
+covariance. The conditional means have opposite monotonicities, so
+their covariance is nonpositive as well.
+
+The earlier nonneighbor avoidances can therefore only lower the
+conditional hit probabilities of neighbors. The union bound gives
+probability at least \(1-\theta B_j/(16P_0)\ge1/2\) of avoiding
+the earlier neighbors given this hit and those avoidances. Dividing
+by the conditional probability of avoiding the neighbors, at most
+one, proves that the hit probability given all earlier avoidances
+is at least \(\theta 2^{-|U|}/2\). If a conditioning event has
+probability zero the desired miss bound already holds.
+Multiplication bounds the probability of no activated hit by
+\(\exp(-\theta A(I)/2)\le\exp(-2P_0)\).
+Missing every petal implies no activated hit. A change requires \(I\),
+so this also bounds the unconditional error per replacement.
+After at most \(t_0\) replacements the empty pattern gives
+\eqref{eq:weight}, unless a constant was reached.
+\end{proof}
+
+\subsection{Separating variables by extension weights}\label{sec:split}
+
+For the rest of this reduction set
+\[
+ \begin{gathered}
+ m=2^d\in[256r,512r),\qquad p=1/m,\qquad q=(1+p)/2,\qquad W=8\sigma,\\
+ \ell=e+100+8(d+1)^2,\qquad P_0=1024(\sigma+\ell+r).
+ \end{gathered}
+\]
+By Lemmas~\ref{lem:simultaneous} and~\ref{lem:replace},
+\(t_0\le2^{128(\sigma+e)}\) and the replacement error in disagreement
+is at most \(2^{-\ell}\). A constant output needs just one coefficient.
+For the resulting nonconstant formula, define the \emph{unsigned} weight
+\[
+ Q(J)=\sum_{T\supseteq J}q^{|T\setminus J|},\qquad
+ H=\bigcup_{\substack{1\le|J|<r\\Q(J)>K}}J,\qquad A=[n]\setminus H .
+\]
+The sets \(J\) here consist of variables. In particular if a set of
+fewer than \(r\) variables contains even one variable of \(A\),
+its weight is at most \(K\).
+
+\begin{lemma}[Heavy and light variables]\label{lem:heavy}
+For an absolute \(C_0\), if \(\sigma>C_0 B(\sigma,e)\), every
+restriction leaving \(H\) live has at most \(2^{\sigma/2}\) distinct
+terms. When instead each variable of \(A\) is kept independently
+with probability \(p\) and all other bits are fixed fairly, the read
+is at most
+\begin{equation}\label{eq:kstar}
+ k_*=\left\lceil2K(1+P_0W)^{r-1}\right\rceil
+\end{equation}
+except with probability at most \(2^{-\ell}\).
+\end{lemma}
+
+\begin{proof}
+Sum over subsets of each term. Since \(q^{-1}\le2\), \eqref{eq:weight}
+gives
+\[
+ |H|\le\frac rK\sum_{1\le|J|<r}Q(J)
+ \le r(1+2W)^r(1+p)^W(32WP_0)^r .
+\]
+Terms projecting to at least \(r\) variables of \(H\) number at most
+\(K\binom{|H|}r\). Shorter projections give at most
+\(\sum_{j<r}2^j\binom{|H|}j\) distinct terms. Taking the logarithm
+of twice the sum of these bounds gives at most
+\[
+ rW\log(1+p)+O\big(\log(2K)+r^2\log(2r(\sigma+e))\big)
+ \le \sigma/16+O(B(\sigma,e)).
+\]
+We used \(\log P_0=O(\log(2r(\sigma+e)))\) and
+\(\log(1+p)\le2p\). Taking \(C_0\) large proves the first claim.
+
+For \(i\in A\), condition on its being live and let \(Z\) count
+surviving terms containing it. Expand \(Z^{P_0}\) as ordered lists
+with repetitions. After a surviving prefix let \(U\) be its union
+of variables with \(i\) adjoined. Thus \(|U\setminus\{i\}|\le P_0W\).
+A proposed next term survives conditionally with probability at most
+\(q^{|T\setminus U|}\), since outside \(U\) the restriction still has
+its independent original law. This remains true if shared bits have
+opposing literal requirements. When the overlap besides \(i\) is
+exactly \(J\) of size less than \(r-1\), the class costs at most
+\(Q(J\cup\{i\})\le K\). For larger overlaps charge any \(r-1\) other
+shared variables and use the codegree bound. The total extension
+weight is at most
+\[
+ K\sum_{j=0}^{r-1}\binom{P_0W}j\le K(1+P_0W)^{r-1}.
+\]
+Induction bounds the moment by the \(P_0\)-th power of this quantity.
+Markov gives failure probability at most \(2^{-P_0}\) per coordinate.
+There are at most \(Wt_0\) relevant coordinates and
+\(Wt_0\,2^{-P_0}\le2^{-\ell}\).
+\end{proof}
+
+This high moment is needed because survival need not behave like
+independent thinning. If \(k\) terms have a common core of \(v-1\)
+bits and one distinct final bit each, the core survives with probability
+\(q^{v-1}\). Conditional on this event the surviving count has the
+\(\mathrm{Bin}(k,q)\) law. Large counts can therefore occur with
+probability of order \(q^{v-1}\) even for large \(k\).
+
+\section{The codegree recursion}\label{sec:recursion}
+
+\subsection{One reduction in scale}
+
+Let \(g\) denote the sign after core replacement. First fix \(H\)
+fairly and divide \(A\) into the \(m\) colors of Corollary~\ref{cor:colors}.
+In a specified color restriction delete surviving terms with more than
+\[
+ W_*=\min\{W,\lceil2pW+\ell\rceil\}
+\]
+live variables. Averaged over restrictions and completions this costs
+at most \(2^{-\ell}\) in disagreement. Indeed first choose the complete
+input and its first satisfied term, if any, independently of the
+coloring. A loss requires that term to have too many live variables.
+The expectation of two raised to their number is at most
+\((1+p)^W\le2^{2pW}\), so Markov applies. If \(W_*=W\) the loss is zero.
+This estimate needs no bound on the maximum width over surviving terms.
+
+On the exceptional read event of Lemma~\ref{lem:heavy} retain no
+frequencies. Otherwise write \(v\) for the trimmed sign and \(u\)
+for the original slice sign. Theorem~\ref{thm:read} gives
+\(M_{2-2b}(v)\le5\) at a common \(b\in(0,1/2]\) with
+\(b^{-1}\lesssim W_*+\Phi(\log(2k_*))\). Keep frequencies with
+\(|\wh u|\le2|\wh v|\). Their moment is at most \(20\).
+Elsewhere \(\wh u^2\le4|\wh u-\wh v|^2\), so the mean omitted mass
+including read failure is at most \(17\cdot2^{-\ell}\).
+By Corollary~\ref{cor:colors} the restrictions leaving \(A\) live
+have bounded mean retained moment with mean loss at most
+\[
+ 17[8(d+1)]^d2^{-\ell}\le2^{-e-30}.
+\]
+Writing \(B=B(\sigma,e)\), the reciprocal output parameter is at most
+an absolute constant times
+\begin{equation}\label{eq:cost}
+ D(\sigma,e)=\sigma\log(2r)+r\min\{\sigma,e\}+\Phi(B).
+\end{equation}
+Indeed \(m=O(r)\), \(Wd=O(\sigma\log(2r))\),
+\(mW_*=O(\sigma+r\min\{\sigma,e\}+r(d+1)^2)\), and
+\(\log(2k_*)=O(B/r)\) by \eqref{eq:kstar}. Thus
+\(m\Phi(\log(2k_*))+r(d+1)^2=O(\Phi(B))\).
+Using the mean moment threshold of \eqref{eq:moment} with additional
+loss \(2^{-e-25}\) gives supports of log size at most \(CeD(\sigma,e)\)
+on every slice and mean squared error at most \(2^{-e-24}\).
+
+On the other side, if \(\sigma>C_0 B\), Lemma~\ref{lem:heavy} gives
+supports of log size at most \(F(\sigma/2,e+24)\) for the restrictions
+leaving \(H\) live, with squared error at most \(2^{-e-24}\).
+Apply Lemma~\ref{lem:marginal} to each side and take the Cartesian
+product. The log sizes add with overhead \(O(e\sigma)\). The missed
+mass of \(g\) is at most \(8\cdot2^{-e-24}\). For the sign before
+core replacement the same support gives squared error at most
+\(16\cdot2^{-e-24}+8\cdot2^{-\ell}<2^{-e-12}\) by the squared
+triangle inequality. Lemma~\ref{lem:simultaneous} now gives
+\begin{equation}\label{eq:rec}
+ F(\sigma,e)\le F(\sigma/2,e+24)+CeD(\sigma,e)
+ \qquad(\sigma>C_0 B(\sigma,e)).
+\end{equation}
+The recursive cost occurs once, with coefficient one.
+
+\subsection{Summation and entropy}
+
+\begin{proof}[Proof of Theorems~\ref{thm:variable} and~\ref{thm:fixed}]
+Take \(C_0\ge2\). Write \(\sigma_j=2^{-j}\sigma\), \(e_j=e+24j\),
+\(B=B(\sigma,e)\), and let \(n\) be the first stopped index.
+Since \(j\le n\le\log\sigma\), we have \(B(\sigma_j,e_j)\lesssim B\)
+and \(\sigma_n\lesssim B\). The terminal cost is at most
+\(O(e_n\Phi(B))\) by the general bound. For the first part of
+\eqref{eq:cost}, \(\sum_j e_j\sigma_j\lesssim e\sigma\) by the
+geometric series and its first moment.
+
+For the second part we claim
+\begin{equation}\label{eq:widthsum}
+ \sum_{j<n}r e_j\min\{\sigma_j,e_j\}
+ \lesssim reJ(\sigma,e)+e\sigma .
+\end{equation}
+One bound is \(O(re\sigma)\), which suffices if \(\sigma<e\).
+Otherwise let \(q=\lceil\log(\sigma/e)\rceil\). For \(j\le q\) use
+\(e_j^2\le2e^2+1152j^2\), giving
+\(O(re^2(q+1)+r(q+1)^3)\). The tail past \(q\) is
+\(O(re(e+q+1))\) by geometric decay. If there is a recursive step,
+\(r\le\sqrt{\sigma}\) since \(B\ge r^2\), so
+\(r(q+1)^3\lesssim\sigma\) by
+\((1+\log\sigma)^3\lesssim\sqrt{\sigma}\). Otherwise the sum is
+empty. Taking the better bound gives \eqref{eq:widthsum}.
+
+For the last part, \(n+1\lesssim1+\log(1+\sigma/B)\). To see this,
+when \(\sigma_j\ge\sqrt{\sigma}\) we have
+\(B(\sigma_j,e_j)\ge B/2\) by its definition. If \(B\ge2\sqrt{\sigma}\),
+all nonterminal scales in this range exceed \(C_0B/2\). A step crossing
+below \(\sqrt{\sigma}\) would have started below \(2\sqrt{\sigma}\le B\),
+which is impossible. If \(B<2\sqrt{\sigma}\), use
+\(n\le\log\sigma\le2\log(2\sigma/B)\). It follows that
+\[
+ \sum_{j=0}^n e_j\Phi(B)
+ \lesssim e\Phi(B)[1+\log(1+\sigma/B)]^2
+ \lesssim e(\Psi(B)+\sigma).
+\]
+For the final inequality put \(D_1=\log(2B)\) and \(y=\sigma/B\).
+For \(y\le D_1^2\) use \(1+\log(1+y)=O(\log(2D_1))\).
+For \(y>D_1^2\) use \([1+\log(1+y)]^2=O(\sqrt y)\) and
+\(D_1\sqrt y\le y\). Substituting into \eqref{eq:rec} proves the
+support estimate in \eqref{eq:var} after rounding \(x\) up to a power
+of two \(\sigma<2x\) and taking \(e=\lceil\log(1/\eps)\rceil\).
+Both roundings cost at most absolute factors.
+
+For entropy take families capturing mass \(1-2^{-j}\) for
+\(j=1,2,\ldots\), of log sizes at most \(F(\sigma,j)\). Let \(N\) be
+the first index whose family contains the spectral sample. Then
+\(\Pr[N>j]\le2^{-j}\) and \(\E N\le2\). Comparing its law to
+\(2^{-j}\) gives \(H(N)\le\E N\) by Jensen. Given \(N\) the entropy
+is at most the log size of the corresponding family. Therefore
+\begin{equation}\label{eq:entropy}
+ H_f\le 2+\sum_{j\ge1}2^{1-j}F(\sigma,j).
+\end{equation}
+Now \(B(\sigma,j)\le(1+\log(1+j))B(\sigma,1)\). The corresponding
+\(\Psi\) terms sum to \(O(\Psi(B(\sigma,1)))\) by polynomial growth
+and geometric decay. The \(J\) terms cost
+\(O(r[1+\log(1+\sigma)]^2)\). For \(r\le\sqrt{\sigma}\) this is
+\(O(\sigma)\), and for larger \(r\) it is \(O(r^2)\). This proves
+the entropy assertion of Theorem~\ref{thm:variable}.
+
+Finally \(\Psi(y+z)\lesssim\Psi(y)+\Psi(z)\) by doubling and
+\(\Psi(\log(2x))=O(x)\). For fixed \(r\) use
+\(B(x,L)=O_r(\log(2KL)+\log(2x))\) and \(J(x,L)\le x\) to obtain
+Theorem~\ref{thm:fixed}.
+\end{proof}
+
+\subsection{Affine maps and a contrasting dense family}\label{sec:affine}
+
+The affine transversal designs studied by Shmalo \cite{Census} give
+a useful test of the codegree bound. His obstruction to local entropy
+criteria uses a different width regime. We choose the width here so
+that the expected number of hits stays between one and two.
+Take a finite field of order \(q\) and \(w=\lfloor2\log q\rfloor\)
+distinct columns in the field, for \(q\) sufficiently large. Use one
+bit per cell \((z,y)\) with \(z\) a chosen column and \(y\) in the
+field. For every \(a,b\) take the positive conjunction on
+\(\{(z,az+b):z\text{ a chosen column}\}\). Two cells from different
+columns determine a unique map, and two cells in the same column
+never occur together. There are \(t=q^2\) terms, pair codegree one,
+and read \(q=\sqrt t\) at every cell. Theorem~\ref{thm:fixed} gives
+\(H_f=O(\log t)\) and \(\log N_\eps(f)=O(sL)\) at all inverse
+polynomial accuracies. The read bound alone still incurs a logarithmic
+loss.
+
+This is a nondegenerate example. For the number \(Z\) of hits,
+\(1\le\E Z<2\) and \(\E Z^2\le\E Z+2(\E Z)^2\), since two terms
+share at most one bit. Cauchy--Schwarz bounds the hit probability
+below by \(1/3\). The covariance induction in Lemma~\ref{lem:replace}
+also gives positive association for decreasing events, so avoidance
+has probability at least \((1-2^{-w})^{q^2}\ge\exp(-4)\), using
+\(\ln(1-y)\ge-2y\) for \(y\le1/2\).
+
+In contrast, choose \(t=2^w\) distinct positive \(w\)-sets on \(n=w^2\)
+bits for large \(w\). Double counting gives some \(r\)-set codegree at
+least \(t\binom wr/\binom nr=\Omega_r(t/w^r)\) for each fixed \(r\).
+Under any assignment of at most \(r\) variables the avoidance
+probability is at least \((1-2^{r-w})^t\), again by association.
+This stays bounded away from zero for fixed \(r\). Such a family can
+also have hit probability bounded away from zero. For independent
+uniform \(w\)-sets \(U,V\),
+\begin{equation}\label{eq:overlap}
+ \E[2^{|U\cap V|}\mid U]
+ =\sum_{J\subseteq U}\Pr[J\subseteq V\mid U]
+ \le(1+w/n)^w\le\ee .
+\end{equation}
+Conditioning two draws to be distinct costs a factor at most two.
+For a uniform distinct family the expected second moment of the number
+of hits is thus at most \(1+2\ee\), and its mean over inputs is one
+for every family. Choose a family with this second-moment bound and
+apply Cauchy--Schwarz. This explains why we next study such random
+formulas directly, without a codegree hypothesis.
+
+\section{Random terms with symmetric hit probabilities}\label{sec:random}
+
+We prove Theorem~\ref{thm:random} and Corollary~\ref{cor:mixed} together.
+In the independent model allow different term laws with \(1\le w_i\le w\)
+from the outset. Write \(\alpha_i(z)=\Pr[T_i(z)=1]\) and use the same
+symbol for the function of the weight \(u=|z|\). The lower bound on
+the widths will be needed only to control fluctuations between formulas.
+
+\subsection{An expected approximation bound}
+
+Let \(R_M(f)\) be the least squared error on at most \(M\) frequencies.
+We first prove, for every integer \(a\ge1\) and an absolute \(C\),
+\begin{equation}\label{eq:mean}
+ \E R_{\lceil 2^{Cwa}\rceil}(f)\le12\cdot2^{-a}.
+\end{equation}
+We may assume \(t\ge2a\) and \(n>2^{100}wa\), since otherwise the
+number of relevant variables is at most \(2wa\) or \(2^{100}wa\).
+Symmetrizing the \(i\)-th term law by a uniform coordinate permutation
+preserves its hit probability. Thus \(\alpha_i(u)\) is a convex
+combination of the polynomials
+\[
+ \frac{(u)_v(n-u)_{w_i-v}}{(n)_{w_i}},\qquad
+ 0\le v\le w_i,\qquad (z)_b=\prod_{j=0}^{b-1}(z-j),
+\]
+obtained by choosing \(v\) positive and \(w_i-v\) negative positions
+without replacement. We use this representation only for probabilities,
+leaving the sampled terms unchanged.
+
+Call \(n/4\le u\le3n/4\) central. There each numerator factor is at
+least \(n/8\), so \(\alpha_i(u)\ge8^{-w}\). The noncentral probability
+is at most \(2\exp(-n/8)\). Indeed a sum of \(n\) fair signs has
+moment generating function \((\cosh z)^n\le\exp(nz^2/2)\) by the
+power series, and Markov at \(z=\pm1/2\) bounds both tails.
+If \(t>8^wa\), the sign \(+1\) has expected squared error at most
+\(4(\exp(-a)+2\exp(-n/8))\le12\cdot2^{-a}\).
+Henceforth \(2a\le t\le8^wa\), so
+\[
+ \sum_{j=0}^a\binom tj\le(\ee t/a)^a\le2^{(3w+2)a}
+\]
+by inserting weights \((a/t)^j\). In particular the logarithm of this
+count stays \(O(wa)\) for arbitrarily large accuracy parameters.
+
+\paragraph{Centering.}
+Write \(b_J=\prod_{i\notin J}(1-\alpha_i)\). At each input expand
+\[
+ h=\sum_{J\subseteq[t]} b_J\prod_{i\in J}(\alpha_i-T_i).
+\]
+Distinct summands are orthogonal in the randomness of the terms by
+centering at an index in their symmetric difference. The sum of their
+expected squares weighted by \(2^{|J|}\) is
+\[
+ \prod_i\big[(1-\alpha_i)^2+2\alpha_i(1-\alpha_i)\big]
+ =\prod_i(1-\alpha_i^2)\le1 .
+\]
+Dropping \(|J|\ge a\) therefore costs at most \(2^{-a}\) in expected
+squared norm.
+
+\paragraph{An outside projection invariant under swaps.}
+The retained summands still depend on all input bits through the
+\(\alpha_i\). For an independent copy of the list set
+\[
+ \Delta_J=\prod_{i\in J}(T'_i-T_i),\qquad
+ U_J=\bigcup_{i\in J}(T'_i\cup T_i),\qquad G_J=\Delta_J b_J .
+\]
+The conditional expectation of \(G_J\) over the copy is the corresponding
+centered summand. Choose \(D\) maximal in \(\{0,\ldots,n\}\) subject to
+\begin{equation}\label{eq:budget}
+ \log\sum_{k=0}^D\binom nk\le 2^{100}wa .
+\end{equation}
+Let \(G_J^*\) be the projection onto frequencies with at most \(D\)
+coordinates outside \(U_J\). It uses at most \(2^{2wa+2^{100}wa}\)
+frequencies per realization for \(|J|<a\). Swapping the two terms in
+any pair indexed by \(J\) preserves \(U_J\) and negates \(\Delta_J\).
+The projection and residual therefore both change sign. Distinct
+\(J\)'s remain orthogonal in expectation for the projections and
+also for the residuals, now in the randomness of \emph{both} lists.
+
+For \(G^*=\sum_{|J|<a}G_J^*\), orthogonality gives
+\[
+ \E\|G^*\|_2^2\le\sum_{|J|<a}\E\|G_J\|_2^2\le2^a.
+\]
+Indeed \(\E\Delta_J^2=\prod_{i\in J}2\alpha_i(1-\alpha_i)\), giving
+\(2^{|J|}\) times the corresponding centered second moment. Given the
+original list, average \(2^{3a}\) estimators \(G^*\) made with independent
+copies. Conditional independence bounds the expected squared fluctuation
+around the conditional mean by \(2^{-2a}\). This finite average has log
+support \(O(wa)\) by \eqref{eq:budget} and the count of index sets.
+Taking the exact expectation could destroy sparsity.
+
+The remaining estimate, proved next, is
+\begin{equation}\label{eq:outside}
+ \sum_{|J|<a}\E\|G_J-G_J^*\|_2^2\le2^{-2a}.
+\end{equation}
+By orthogonality and conditional Jensen it bounds the squared error
+in mean of the conditional estimator relative to the retained centered
+sum. This error is orthogonal to the dropped part in the original
+randomness. Indeed the conditional residual for \(J\) depends only on
+the original terms indexed by \(J\), and a dropped summand has a centered
+index outside \(J\). The sampling fluctuation is orthogonal to both
+errors by conditioning. On converting the complement approximant to a
+sign the expected squared error is therefore at most
+\(4(2^{-a}+2\cdot2^{-2a})\). The best support for each formula does at
+least as well as each realization of this approximant, proving
+\eqref{eq:mean} subject to \eqref{eq:outside}.
+
+\subsection{Bounding the frequencies outside the paired terms}
+
+If \(D=n\), \eqref{eq:outside} is immediate. Otherwise put
+\(d_0=D+1\) and \(k=\min\{d_0,a\}\). For \(B\subseteq[n]\) let
+\(\partial_B\) be the iterated half-difference, using value at zero
+minus value at one, divided by two in each bit. On characters it deletes
+\(B\) from supersets and kills the others. Each frequency excluded
+by the projection has at least \(\binom{d_0}k\) choices of \(k\)
+outside coordinates. By Parseval,
+\[
+ \binom{d_0}k\|G_J-G_J^*\|_2^2
+ \le\sum_{\substack{|B|=k\\B\cap U_J=\varnothing}}
+     \|\Delta_J\partial_B b_J\|_2^2 .
+\]
+Here \(\Delta_J\) was factored out of the difference using disjointness.
+Only now drop the disjointness constraint in the nonnegative sum.
+Taking expectations and summing over \(|J|=j\) bounds the contribution
+of this order to \eqref{eq:outside} by
+\begin{equation}\label{eq:difference}
+ \frac1{\binom{d_0}k}\sum_{|B|=k}\E_z\sum_{|J|=j}
+ \left(\prod_{i\in J}2\alpha_i(u)(1-\alpha_i(u))\right)
+ |\partial_B b_J(z)|^2,\qquad u=|z|.
+\end{equation}
+
+\paragraph{Central weights.}
+Fix a central \(u\). On the complex disk \(|z-u|\le n/(512w)\)
+each falling-factorial product in the probability representation
+differs relatively from its value at \(u\) by at most
+\[
+ (1+1/(64w))^w-1\le\exp(1/64)-1<1/4 .
+\]
+This follows by expanding the product of the relative perturbations,
+as each unperturbed numerator factor is at least \(n/8\). The same
+relative estimate holds for the convex combination. In particular
+\(\left|1-\alpha_i(z)\right|\le1-3\alpha_i(u)/4\).
+Set \(y=\sum_i\alpha_i(u)\). All real arguments between those in the
+difference are within \(k\le a\le n/(1024w)\) of \(u\). At each such
+point \(v\), the circle of radius \(R=n/(1024w)\) is inside the disk.
+Cauchy's estimate gives
+\[
+ |b_J^{(k)}(v)|\le k!(1024w/n)^k
+ \prod_{i\notin J}\bigl(1-3\alpha_i(u)/4\bigr).
+\]
+Indeed, integrating \(b_J(v+R\exp(\mathrm i\theta))\exp(-\mathrm i k\theta)\)
+over the circle with normalized angular measure isolates
+\(R^k b_J^{(k)}(v)/k!\) by polynomial expansion.
+Repeated integration of the first derivative expresses a unit-step
+\(k\)-th difference as the integral of the \(k\)-th derivative over
+\(k\) unit intervals with the steps added to the starting argument.
+The factors of \(1/2\) can only decrease the bound.
+
+The square of the product satisfies
+\[
+ \prod_{i\notin J}\bigl(1-3\alpha_i(u)/4\bigr)^2
+ \le \exp\left(-\frac32\sum_{i\notin J}\alpha_i(u)\right)
+ \le \exp(-3(y-j)/2),
+\]
+since each of the \(j\) omitted probabilities is at most one.
+Thus the multiplier from summing over \(J\) is at most
+\[
+ \exp(-3(y-j)/2)\sum_{|J|=j}\prod_{i\in J}2\alpha_i(u)
+ \le\exp(-3(y-j)/2)(2y)^j/j!\le16^j .
+\]
+The first inequality follows by expanding \(y^j\) and the second
+uses \(y^j/j!\le\exp y\). For a common law \(\alpha_i(u)=\alpha\),
+the first exponential in the squared product bound is
+\(\exp(-3(t-j)\alpha/2)\le\exp(-3t\alpha/4)\) since \(t-j\ge t/2\).
+This gives the sharper factor \(4^j\) by
+\((2t\alpha)^j/j!=4^j(t\alpha/2)^j/j!\le4^j\exp(t\alpha/2)\).
+Thus the central contribution to \eqref{eq:difference} is at most
+\begin{equation}\label{eq:central}
+ 16^j\,\frac{\binom nk}{\binom{d_0}k}(k!)^2(1024w/n)^{2k}.
+\end{equation}
+
+To compare this with the support budget, use
+\(\binom dk\ge(d/k)^k\) by multiplication of the ratios
+\((d-i)/(k-i)\), and, for \(1\le b\le n\),
+\[
+ \log\sum_{i=0}^b\binom ni\le b\log(\ee n/b)\le4\sqrt{nb}.
+\]
+For the latter estimates insert weights \((b/n)^i\), bound
+\((1+b/n)^n\le\ee^b\), and use
+\(\ln z\le2(\sqrt z-1)\) for \(z\ge1\).
+By maximality in \eqref{eq:budget}, \(nd_0>2^{196}w^2a^2\).
+When \(k=a\), the factor after \(16^j\) in \eqref{eq:central} is
+at most
+\[
+ \left(\frac{2^{20}w^2a^2}{nd_0}\right)^a<2^{-100a},
+\]
+using \(\binom nk\le n^k/k!\). When \(k=d_0<a\), it is at most
+\((2^{20}w^2k/n)^k\). Now \(k\log(\ee n/k)>2^{100}wa\), so its
+logarithm is bounded by
+\(k(20+2\log w+\log\ee)-2^{100}wa<-100a\).
+
+\paragraph{Noncentral weights.}
+Each half-difference is bounded by one on the cube. Use
+\(\binom tj 2^j\le2^{(3w+3)a}\) and \(\binom nk\le2^{4\sqrt{na}}\).
+Since \(n>2^{100}wa\), the noncentral contribution to
+\eqref{eq:difference} is at most
+\[
+ 2\exp(-n/8)2^{(3w+3)a+4\sqrt{na}}\le2^{-100a}.
+\]
+Summing both bounds for \(0\le j<a\) proves
+\eqref{eq:outside}.
+
+\subsection{One event for all accuracies}
+
+A mean bound on its own need not yield a vanishing failure probability
+at fixed accuracy. Write \(v=\min_i w_i\). We claim
+\begin{equation}\label{eq:variance}
+ \Var R_M(f)\lesssim 2^{-v}(1+\ln(2M)).
+\end{equation}
+We use the positive-part form of the Efron--Stein inequality.
+For a statistic \(Z\) of independent inputs, let \(Z^{(i)}\) resample
+the \(i\)-th input independently. Then
+\[
+ \Var Z\le\sum_i\E[(Z^{(i)}-Z)_+^2].
+\]
+Indeed the increments of successive conditional expectations are
+orthogonal by conditioning. The \(i\)-th increment is the expectation
+of \(Z-\E[Z\mid\text{all inputs except }i]\) given the first \(i\)
+inputs, by independence. Jensen bounds its second moment by the
+expected conditional variance, half the mean square resampling
+difference. Exchangeability gives the positive-part form.
+
+Choose an optimal projection of \(f\) deterministically and let \(u\)
+be its residual. If \(A_i\) is the set of changed inputs in resampling
+term \(i\), its uniform mass is at most \(2^{1-v}\). Reusing the old
+approximant bounds the positive change in \(R_M\) by
+\[
+ 4\Pr_z(A_i)+4\E_z|u|\ind_{A_i}.
+\]
+Squaring and using Cauchy--Schwarz bounds the square by an absolute
+constant times \(2^{-v}(\Pr_z(A_i)+\E_z u^2\ind_{A_i})\).
+A deletion requires the original term to be uniquely satisfied,
+events disjoint over \(i\). Exchanging the old and new terms exchanges
+additions and deletions in law. Hence \(\sum_i\E\Pr_z(A_i)\le2\)
+regardless of \(t\).
+
+For the residual integrals the original \(u\) depends on the list.
+Deletions together cost at most \(\|u\|_2^2\le1\). An addition requires
+\(h(z)=1\) and the new term to hit, so after averaging the copies the
+cost of additions is at most \(\E_z u(z)^2 h(z)y(z)\), where
+\(y(z)=\sum_i\alpha_i(z)\).
+For \(y\le4\ln(2M)\) this costs at most \(4\ln(2M)\).
+For larger \(y\), use the deterministic bound
+\(|u|\le1+\sqrt M\) by Cauchy--Schwarz on the retained coefficients.
+Since \(\E h(z)=\prod_i(1-\alpha_i(z))\le\exp(-y(z))\)
+and \(y\exp(-y)\le\exp(-y/2)\), the expected remaining cost is at
+most \(4M/(2M)^2\le1\). This proves \eqref{eq:variance}.
+
+Suppose \(v\ge w/2\). For integer \(e\ge1\) take \(a=2e+8\) in
+\eqref{eq:mean} and \(M=\lceil2^{Cwa}\rceil\). The mean error is
+at most \(2^{-e-1}\). For \(e\le v/8\), Chebyshev and
+\eqref{eq:variance} give failure probability
+\(O((1+we)2^{2e-v})\) for error \(2^{-e}\). For \(e>v/8\),
+Markov and \eqref{eq:mean} give \(O(2^{-e})\). Summing gives
+\(O(2^{-cw})\). Rounding the requested error down to a dyadic
+establishes the simultaneous support assertion.
+
+On this event let the families for errors \(2^{-e}\) have sizes at
+most \(2^{C_1we}\). The part first captured at \(e\) has mass at most
+\(2^{1-e}\). H\"older bounds its contribution to \(\sum P^{1-\beta}\)
+by \(2^{C_1we\beta}(2^{1-e})^{1-\beta}\).
+For \(\beta=1/(4(C_1+1)w)\) this series is bounded by an absolute
+constant. This proves the moment assertion and, by \eqref{eq:moment},
+the entropy bound. It completes Corollary~\ref{cor:mixed} and the
+independent part of Theorem~\ref{thm:random}.
+
+\subsection{Sampling without replacement}
+
+If \(n\le2^{100}w\) the full spectrum suffices, with the moment bound
+by H\"older. Otherwise we may assume \(w\ge4\), adjusting the failure
+prefactor for bounded widths. Every nonempty permutation-invariant
+set of signed width-\(w\) terms contains at least \(\binom nw\) terms
+because its supports include all \(w\)-sets. For \(t\le8^wn\) the
+collision probability in independent uniform sampling is at most
+\[
+ t^2/\binom nw\le64^w n^2(w/n)^w\le64^w w^2 2^{-100(w-2)} .
+\]
+Conditioning on distinctness gives the uniform law without replacement
+and increases the failure bound by at most a constant factor.
+
+If \(t>8^wn\), the chance of missing an input in all draws is at most
+\((1-\alpha(z))^t\), since each miss can only increase the fraction
+of remaining hits. The central estimate gives
+\(\E\E_z h(z)\le\exp(-n)+2\exp(-n/8)\). By Markov, except with
+probability \(O(2^{-cn})\), the sign \(+1\) has squared error at most
+\(2^{-n/16}\). At smaller errors all \(2^n\) frequencies fit the
+budget in \eqref{eq:random}. The same dyadic summation gives the two
+remaining conclusions of Theorem~\ref{thm:random}.
+
+The hypothesis on the hit law is substantive. Sampling indices of
+a deterministic DNF with replacement gives the empirical hit fraction
+\(t^{-1}\sum_i T_i(z)\). In general this depends on more than the
+Hamming weight, and the one-variable derivative bound used in
+\eqref{eq:central} is then unavailable.
+
+\section{What remains uncontrolled}\label{sec:barriers}
+
+The unrestricted estimates obtained here are still
+\(O(\Phi(x)L)\) for log support and \(O(\Phi(x))\) for entropy.
+In particular a size theorem holding uniformly for \emph{at most}
+\(T\) terms and read at most \(T^\alpha\), with exponent
+\(O_\alpha(\log(2T)L)\) for any fixed \(0<\alpha<1\), would settle
+the unrestricted size conjecture. Simply take \(T=\lceil
+t^{1/\alpha}\rceil\), since read never exceeds \(t\) and
+\(\log(2T)=O_\alpha(\log(2t))\). Larger \(\alpha\) already includes
+all formulas. The higher-codegree theorem permits polynomial read on
+particular families while imposing a separate condition on overlaps.
+
+\subsection{Fixed moments and the accuracy factor}
+
+For \(t\) disjoint positive terms of width \(w\), write \(a_0=2^{-w}\),
+\(b_0=1-a_0\) and \(m_w(p)=b_0^p+(2^w-1)a_0^p\). Expansion on each
+block and multiplication give the Tribes identities
+\cite[Section 9.1]{WP}
+\[
+ M_p(h)=m_w(p)^t,\qquad
+ M_p(f)=|1-2b_0^t|^p+2^p\big(m_w(p)^t-b_0^{pt}\big).
+\]
+For \(t=2^w\) and fixed \(1<p<2\), Bernoulli's inequality gives
+\[
+ 1+a_0^{p-1}\ge m_w(p)\ge1-pa_0+(1-a_0)a_0^{p-1}
+ \ge1+a_0^{p-1}/4
+\]
+for sufficiently large \(w\). Thus \(M_p(f)=\exp(\Theta_p(t^{2-p}))\),
+using \(y/2\le\ln(1+y)\le y\) on \([0,1]\). At \(p=1\),
+\(m_w(1)=2(1-a_0)\), again giving exponential growth in \(t\).
+This excludes any polynomial bound in \(t\) at a fixed \(1\le p<2\),
+even for read one. Moreover
+\(m_w(2-1/w)\ge1+a_0(1/w-2a_0)>1\) for \(w\ge3\).
+The constant multiplying \(1/w\) in a complement moment bound matters.
+
+A nonempty frequency meeting \(j\) blocks has magnitude
+\(2b_0^{t-j}a_0^j\). There are \(\binom tj(2^w-1)^j\) such frequencies,
+of total squared mass \(4b_0^t\Pr[\mathrm{Bin}(t,a_0)=j]\).
+At \(t=2^w\) this tends to \(4\ee^{-2}/j!\) for fixed \(j\ge1\).
+To see the worst-case cost of accuracy, instead set \(t=w2^w\) and
+\(\eps=2^{-5w}\). At \(j=w\) the mass is
+\[
+ 4\binom tw a_0^w b_0^{2t-w}\ge4b_0^{2t}\ge4\cdot2^{-4w},
+\]
+by \(\binom tw\ge(t/w)^w\) and
+\((1-a_0)^{1/a_0}\ge1/4\) from concavity of \(\ln(1-y)\) on
+\([0,1/2]\). At least half the layer must be retained, and its
+cardinality is at least \(2^{w^2}(2^w-1)^w\). Hence along this sequence
+\[
+ \log N_\eps(f)=\Omega(w^2)=\Omega((\log t)\log(1/\eps)).
+\]
+
+\subsection{Spread families and formula compression}
+
+The robust sunflower bound of Alweiss, Lovett, Wu and Zhang
+\cite[Theorem 1.9]{ALWZ} has scale \((\log w)^{w(1+o(1))}\) for fixed
+parameters. For ordinary sunflowers with \(p\) petals, Rao \cite{Rao}
+gives \((Cp\log(pw))^w\) and Bell, Chueluecha and Warnke
+\cite[Theorems 1 and 3]{BCW} give \((Cp\log w)^w\) for \(p,w\ge2\)
+and record the underlying spread estimate. We include a distributional
+argument to clarify what can be concluded about hits.
+
+Let \(X\) have a law on sets of size at most \(w\) with
+\(\Pr[X\supseteq I]\le\kappa^{-|I|}\) for every \(I\). For
+\(0<\gamma,\tau\le1/2\), an independent density-\(\gamma\) sample
+contains a member of the support with probability at least \(1-\tau\)
+provided
+\[
+ \kappa\ge 2^{14}\lceil8\log(2w/\tau)\rceil/\gamma .
+\]
+To prove this, take \(m=\lceil8\log(2w/\tau)\rceil\) independent
+samples of density \(q=\gamma/m\). Their union can be enlarged by
+coupling to density \(\gamma\). Maintain a subprobability law on
+fragments, initially the given law, with the same upper bounds on
+mass above each \(I\). Each fragment together with the samples so far
+covers an original member.
+
+With current size cap \(r\ge1\) and next sample \(Y\), for each
+fragment \(X\) take the first supported fragment \(A\subseteq X\cup Y\)
+in a fixed ordering. Replace \(X\) by \(F=A\setminus Y\subseteq X\).
+Both properties persist. To bound the mass sent to \(|F|>r/2\),
+record \(Z=Y\cup F\) and \(F\). The same \(A\) is first in \(Z\)
+because \(A\subseteq Z\subseteq X\cup Y\). For fixed \(Z\) and
+\(|F|=j\) there are at most \(\binom rj\) choices of \(F\), which
+determines \(Y=Z\setminus F\). Its probability is at most \(q^{-j}\)
+times that of \(Z\) under the same law. The old mass of possible
+\(X\)'s is at most \(\kappa^{-j}\). The expected oversized mass is
+therefore at most
+\[
+ \sum_{j>r/2}\binom rj(q\kappa)^{-j}\le2^{-6r}.
+\]
+If this mass exceeds \(2^{-2r}\), keep the old law and cap. Otherwise
+discard oversized fragments and reduce the cap to \(\lfloor r/2\rfloor\).
+Each positive cap is charged at most once, so the total discarded
+mass is at most \(1/3\). By Markov each step succeeds conditionally
+with probability at least \(1/2\). Count all steps after cap zero as
+successful. For the number \(N\) of successes, successive conditioning
+gives \(\E 2^{-N}\le(3/4)^m\). Failure to reach zero requires
+\(N<1+\lfloor\log w\rfloor\), of probability at most
+\(2w(3/4)^m\le\tau\). A retained empty fragment proves the claim.
+
+For a \(w\)-uniform family with more than \(\kappa^w\) distinct sets
+take an inclusion-maximal \(I\) contained in more than
+\(\kappa^{w-|I|}\) members. It exists starting at the empty set and
+has \(|I|<w\). The uniform residuals after removing \(I\) from these
+members are \(\kappa\)-spread by maximality. This gives a robust core
+for independent ground elements. Opposite literals of a bit need a
+separate argument, as in Lemma~\ref{lem:replace}.
+
+The logarithm in the spread requirement is necessary at constant
+failure probability. Take all transversals of \(w\) disjoint groups of
+\(b\) elements. The uniform law is \(b\)-spread, but the half-density
+hit probability \((1-2^{-b})^w\) tends to zero for
+\(b=\lfloor(\log w)/2\rfloor\). The read is \(b^{w-1}\), already
+exponential at \(b=2\). At \(b=\log w\) for powers of two \(w\),
+the monotone disjunction is the conjunction of group ORs. Up to sign
+and bit flips its sign is read-one Tribes of width \(b\). Thus for
+this disjunction of \((\log_2 w)^w\) terms, Theorem~\ref{thm:read} gives
+\(\log_2 N_\eps(f)=O((\log_2 w)L)\). Every nonempty frequency occurs
+in the exact expansion, since each group OR indicator has all its
+Fourier coefficients nonzero.
+
+Even the Fourier sets can exhibit the hitting obstruction. Multiply
+\(d\) disjoint OR signs on \(b\) bits each. Listing true assignments
+gives width at most \(W=db\). All transversals have magnitude
+\(2^{-(b-1)d}\ge2^{-W}\) by multiplication. Their aggregate squared
+mass is only \((b\,2^{2-2b})^d\), tending to zero as \(b\) grows.
+An exponential coefficient threshold alone cannot exclude such a
+spread family.
+
+At disagreement \(\tau\), the term bounds of Gopalan, Meka and Reingold
+\cite{GMR}, Lovett and Zhang \cite{LZ}, and Lovett, Wu and Zhang
+\cite{LWZ} are respectively
+\[
+ (w\log(1/\tau))^{O(w)},\qquad (1/\tau)^{O(w)},\qquad
+ (2+w^{-1}\log(1/\tau))^{O(w)} .
+\]
+Even the last bound at constant error allows read \(2^{O(w)}\)
+when used solely as a term count. Substitution in
+Theorem~\ref{thm:read} can still cost \(O(w\log(2w))\) bits.
+Likewise a residual count of \(\kappa^{w-1}\) from spread arguments
+does not provide the required read scale. Neither substitution closes
+the \(\log\log t\) gap.
+
+\subsection{Two switching weights and a single query}
+
+Keeping only the numerical bounds in \eqref{eq:weights} loses
+information. On a sufficiently large cube take a real Walsh polynomial
+with constant \(1/2\) and \(w^{2w}\) nonconstant coefficients of
+magnitude \(1/(2w^w)\), all at level \(w\). Its squared norm is \(1/2\).
+For \(\lambda=1/(64w)\) the two weighted sums are
+\[
+ (1+64^{-w})/2,\qquad (1+(1+\lambda)^w)/4 ,
+\]
+both at most one. Yet the level-\(w\) contribution at exponent
+\(2-c/w\) is \(2^{-2+c/w}w^c\). Thus even the corresponding levelwise
+inequalities cannot give the desired moment by interpolation alone.
+The example is a real polynomial and makes no Boolean lower-bound claim.
+
+For a bit query write \(a,b\) for parent coefficients without and with
+the bit above one remaining frequency, and \(m=a^2+b^2\). Let \(P_\pm\)
+be the slice laws with entries \((a\pm b)^2\). The remaining-frequency
+law has entries \(m\). By the entropy chain rule, with binary entropy
+\(h_2\),
+\begin{equation}\label{eq:query}
+ \begin{aligned}
+ H_f-\tfrac12(H_{f_+}+H_{f_-})
+  ={}&\sum_{m>0}m\,h_2(b^2/m)\\
+  &+H((P_++P_-)/2)-\tfrac12(H(P_+)+H(P_-)).
+ \end{aligned}
+\end{equation}
+The first term is the erasure entropy of the queried spectral bit and
+the second is the Jensen--Shannon divergence of the two slice laws.
+Gonz\'alez, MacManus and Pereyra \cite[Appendix~B]{GMP} derive the
+one-coordinate identity, which Shmalo \cite[Lemma~2]{OneCoordinate}
+writes in this form. The block Shannon chain rule of Wu and Peng
+\cite[equation~(14)]{WP} bounds the drop by twice the conditional
+entropy of the queried spectral bits given the others. For one bit,
+each pair contributes \(m[1-h_2((a+b)^2/(2m))]\) to the divergence.
+This is at most its contribution \(m h_2(b^2/m)\) to the erasure entropy.
+Indeed \(h_2((1+z)/2)\ge1-z^2\) for \(|z|\le1\). Integrating the
+geometric series twice gives
+\[
+ 1-h_2((1+z)/2)=\sum_{j\ge1}\frac{z^{2j}}{(2j)(2j-1)\ln2},
+\]
+whose nonnegative coefficients sum to one by continuity and monotone
+convergence at \(z=1\). Apply the bound to \((a^2-b^2)/m\) and
+\(2ab/m\), whose squares sum to one. Since \(h_2\le1\), this recovers
+the two-bit bound per query of Chakraborty, Kulkarni, Lokam and Saurabh
+\cite[Lemma~3.2]{CKLS}. Telescoping \eqref{eq:query} gives a \(2D\)
+bound for depth \(D\) with constant leaves.
+
+Shmalo \cite[Proposition~7]{OneCoordinate} showed that even the erasure
+entropy can be arbitrarily large relative to the influence of a
+prescribed bit. His two slices differ at one point of a bent function.
+We give a mean-preserving variant. On \(N=2^{2a_0}\) points consider
+the bent sign \(g(u,v)=(-1)^{u\cdot v}\) for two \(a_0\)-bit strings. Summing
+over \(v\) shows that all magnitudes are \(1/\sqrt N\).
+Take \(g\) as one slice and reverse two opposite-valued entries for
+the other. The two changes cancel in the mean. By character
+orthogonality the half-difference
+has magnitude \(2/N\) on half the frequencies and zero elsewhere.
+The half-sum on those frequencies has magnitude at least
+\(1/\sqrt N-2/N\). The membership-one summands \(b^2\log(m/b^2)\)
+alone give, after division by the queried influence \(2/N\), at least
+\(\log(1+(\sqrt N-2)^2/4)\). These signs admit DNFs by listing their
+true inputs.
+
+Finally \eqref{eq:fiber} and \eqref{eq:cube} give a direct Shannon
+estimate for any set \(F\),
+\[
+ H(S\cap F)-\E_z H_{f_{F,z}}
+ =\sum_{V:R_V>0}\E_z c_V^2\log(c_V^2/R_V)
+ \le3\E|S\setminus F|,\qquad R_V=\E_z c_V^2 .
+\]
+Sum for complementary halves and use entropy subadditivity. In a
+random binary splitting, the sum of the expected influences at any
+level is \(I(f)\) by \eqref{eq:fiber}. Thus \(d\) levels cost at most
+\(3dI(f)\) plus the expected leaf entropies. Also \(I(f)\le2w\).
+Indeed the flip probability of a coordinate is its spectral inclusion
+probability by Parseval on the half-difference. Counting sensitive
+edges at their true endpoints counts each once, and every sensitive
+bit there belongs to each witnessing term. At the least \(d\) with
+\(2^d\ge64w\), the switching proof bounds expected depth by a constant
+on each of \(O(w)\) leaves. Hence this argument recovers
+\(O(w\log(2w))\), with the degree charge repeated at every level. The change-of-measure
+theorem of Peng and Wu \cite{PW} assumes an entropy--influence bound
+over uniform restrictions. At fair bias its correction term vanishes,
+so an estimate of that restricted ratio would still be needed.
+
+\section{Scope of the finite checks}\label{sec:checks}
+
+The proofs above and in Appendix~\ref{app:local} are analytic. The
+companion program \texttt{verify.py} tests finite instances using
+integers, rational numbers and outward dyadic enclosures for rational
+powers. It compares integer powers at the enclosure endpoints.
+For integer weights \(m_i\) of total \(M\), it uses
+\(2^{M H((m_i/M)_i)}=M^M/\prod_{m_i>0}m_i^{m_i}\) for exact entropy
+comparisons.
+
+The cube tests cover 64 signed formulas, including Tribes, addressing,
+parity, a flat quadratic sign, shared cores and seeded random examples.
+They check Walsh inversion, sign conversion, the switching weights,
+restriction coefficients and \eqref{eq:query}. A test of
+\(M_{2-1/(2w)}(h)\le1\) on this list is exploratory. The discounted
+matrix tests use \(p=3/2\). Separate tests of Lemma~\ref{lem:lift}
+use actual omissions with \(b=\zeta=1/4\) and \(\lambda=1\).
+
+The combinatorial tests enumerate selected unions, integrate marked
+survival probabilities, decode useful terms and compare signed and
+independent-literal avoidance. They check extension sums and selected
+third moments of surviving read, the dyadic recurrence and loss budgets
+at finite parameter values, and planting gains for
+Proposition~\ref{prop:tree}. For field orders \(5,7,11,13,17\) the
+checks count incidences and pairwise hit probabilities. The local
+selection tests include component encodings, scalar factorizations
+and 24 large-width examples integrated by private-block multiplicities.
+
+For random formulas the tests enumerate small term lists and pairs
+to check centering, swaps, outside differences, positive-part resampling
+and sampling without replacement. They also compare iterated and direct
+finite differences and check selected disk constants. The program
+rejects 22 negative controls. For \(g=16\,\ind_{\{0^8\}}\) on a \(4+4\)
+split, omitting the degree factor in \eqref{eq:lift} makes the bound
+fail. For \(\Delta=x_1-x_2\), a mask using only the first term moves
+the surviving character to the other coordinate under a swap.
+The analytic estimates for general parameters, the complex
+derivative bounds and the simultaneous probability statement do not
+follow from finite enumeration.
+
+\appendix
+\section{Local selection and inclusion--exclusion}\label{app:local}
+
+Here is another route to
+\(\log N_\eps(f)=O((w+a^2\log(2a))L)\) under the graph hypothesis of
+Theorem~\ref{thm:read}. It avoids the two-sided lift. A truncation in
+the original terms can be expensive when many terms are simultaneously
+true. Instead select a satisfied long term only when it is earliest
+among its satisfied neighbors. The selection tests may still depend
+on each other, so we separate their connected components at each
+Fourier frequency.
+
+\subsection{The number of selected terms}
+
+Reset \(D=2^a,\ b=16a,\ l=\lceil\log(64/\eps)\rceil,\ R=64l\).
+If \(\mu=\E h\le\eps/4\) use the constant \(+1\). Otherwise
+\(\ln(1/\mu)\le l\) and the coloring argument of
+Section~\ref{sec:read} gives \(\sum_i p_i\le Dl\) with \(p_i=2^{-|T_i|}\).
+There are at most \(D^{17}l\) short terms of width \(<b\).
+Let \(h_0\) be their joint avoidance indicator and \(U_0\) their
+union of variables. Order the long terms and set
+\[
+ B_i=T_i\prod_{\substack{j<i\\ T_j\cap T_i\ne\varnothing}}(1-T_j),
+ \qquad Z=\sum_i B_i,\qquad q_i=\E B_i ,
+\]
+where all indices in these expressions are long. Let \(U_i\) be the
+union of variables used in \(B_i\). The earliest satisfied long term
+is selected, and overlapping terms cannot both be selected. Thus
+\[
+ h=h_0\ind_{\{Z=0\}},\qquad
+ \E\prod_{i\in J}B_i\le\prod_{i\in J}p_i .
+\]
+Indeed the left side vanishes for intersecting underlying terms, and
+otherwise those underlying terms are independent. The tests \(B_i\)
+themselves need not be independent.
+
+We claim \(\sum_iq_i\le2l\) and \(\E8^Z\le\exp(16l)\).
+Given avoidance of any other set of long terms, the conditional
+probability of \(T_j\) is at most \(2p_j\). Induct on the number
+conditioned on, first imposing the avoidances disjoint from \(T_j\),
+which leave its probability unchanged. If any terms remain, induction
+with the smaller conditioning set and a union bound give conditional
+probability at least \(1-2D2^{-b}\ge1/2\) of avoiding them. Divide
+to obtain the claim. All avoidance events have probability at least
+\(\mu>0\).
+
+Write \(r_i\) for the conditional probability of \(T_i\) given avoidance
+of all preceding long terms. First impose only those preceding
+avoidances disjoint from \(U_i\), an event \(E\) independent of \(B_i\).
+At most \(D^2\) preceding terms meet \(U_i\). Those meeting \(T_i\)
+are already excluded by \(B_i\). For each other such \(T_j\),
+\(T_i\) uses variables disjoint from those of \(T_j\) and \(E\)
+together. Hence
+\[
+ \Pr[B_iT_j=1\mid E]\le p_i\Pr[T_j=1\mid E]\le2p_i p_j .
+\]
+Subtract these errors from \(q_i\) and divide by the probability of
+the remaining avoidances given \(E\), which is at most one. We obtain
+\(r_i\ge q_i-2p_iD^2 2^{-b}\). Since \(\prod_i(1-r_i)\ge\mu\),
+\(\sum_i r_i\le l\), and summing the errors gives \(\sum_i q_i\le2l\).
+
+Join long indices when \(U_i,U_j\) intersect. The new graph has closed
+neighborhoods of size at most \(D^3\), since each edge corresponds
+to a walk of length at most three in the original graph. For connected
+nonempty sets \(C\) put \(q(C)=\E\prod_{i\in C}B_i\). Expanding
+\(\prod_i(1+7B_i)\) and grouping by components gives
+\[
+ \E 8^Z\le\prod_C(1+7^{|C|}q(C))
+ \le\exp\left(\sum_C7^{|C|}q(C)\right).
+\]
+Distinct components of each actual selection use disjoint regions,
+so their expectations multiply. The product permits additional
+nonnegative terms. Singletons contribute at most \(14l\) in the
+exponent. There are at most \(D^{6(j-1)}\) connected \(j\)-sets
+through a root \(i\), each with \(q(C)\le p_i2^{-b(j-1)}\).
+Larger sets therefore contribute at most
+\[
+ 7Dl\sum_{v\ge1}(7D^6 2^{-b})^v
+ =7Dl\,\frac{7D^{-10}}{1-7D^{-10}}\le2l .
+\]
+This proves both claims.
+
+Now put
+\[
+ P_R=h_0\sum_{|J|\le R}(-1)^{|J|}\prod_{i\in J}B_i
+     =h_0\sum_{j=0}^R(-1)^j\binom Zj .
+\]
+It agrees with \(h\) for \(Z\le R\). For \(Z>R\) the sum without
+\(h_0\) equals \((-1)^R\binom{Z-1}R\) by Pascal's identity, with
+square at most \(4^Z\). Thus
+\(\|P_R-h\|_2^2\le2^{-R}\E8^Z\le2^{-32l}\).
+
+\subsection{Counting the components visible at a frequency}
+
+Let \(F_J=h_0\prod_{i\in J}B_i\) and \(V(J)=U_0\cup\bigcup_{i\in J}U_i\).
+Fix \(S\). In the subgraph induced by \(J\), keep the components whose
+regions meet \(S\cup U_0\). Write \(A'\) for their vertices and \(I\)
+for the remainder. By disjointness,
+\[
+ \wh F_J(S)=\wh F_{A'}(S)\,\E\prod_{i\in I} B_i .
+\]
+A nonzero coefficient requires \(S\subseteq V(A')\). For fixed \(S,A'\)
+the sum of the possible absolute scalar multipliers is at most
+\(\sum_I\E\prod_{i\in I}B_i=\E 2^Z\le\exp(16l)\).
+
+There are at most \(D^{30R}\) possible visible sets \(A'\).
+Indeed at most \(D^{19}l\) indices have \(U_i\) meeting \(U_0\),
+by distance two from the short terms. From each component touching
+\(U_0\) take its least vertex with such contact. This unordered root
+set has at most
+\[
+ \sum_{j\le R}\binom{D^{19}l}j
+ \le D^{19R}(1+D^{-19})^{D^{19}l}\le D^{19R}\ee^l
+\]
+choices by inserting weights \(D^{-19j}\). Specify the components
+from these roots in increasing order by traversals of spanning trees.
+Next take the least coordinate of \(S\) outside \(U_0\) and the
+regions specified so far. It lies in a unique remaining component,
+as distinct components have disjoint regions. At most \(D^2\)
+regions contain it, since at most \(D\) underlying terms contain
+it and each is used in at most \(D\) tests. Specify one of these
+roots and its component by a walk, and repeat. Every remaining
+component meets \(S\), so this exhausts the selection.
+
+The component sizes form a composition of an integer at most \(R\),
+with at most \(2^R\) possibilities including the empty list. A size
+\(j\) component takes \(2(j-1)\) steps with at most \(D^3\) choices
+per step. A walk determines its vertex set. Multiplying the bounds
+gives \(D^{19R}\ee^l 2^R D^{2R}D^{6R}\le D^{30R}\).
+
+\subsection{A moment for the approximating polynomial}
+
+Take \(B=64a,\ \delta=\delta_B,\ p=2-\delta\).
+For any contributing \(A'\) the underlying terms are disjoint.
+Fixing their \(v=\sum_{i\in A'}|T_i|\le wR\) bits to the required
+pattern leaves a complement with at most
+\(D^{17}l+DR\le D^{18}l\) terms from \(h_0\) and earlier neighbors.
+The deletion argument in Section~\ref{sec:read} bounds its Fourier
+\(\ell_p\) norm by \(\exp(D^{18}l\,2^{-64a/3})\le\ee^l\).
+The mask formula gives
+\[
+ M_p(F_{A'})\le\ee^{2l}2^{-(p-1)v}
+ \le\ee^{2l}2^{\delta wR}\prod_{i\in A'}p_i .
+\]
+The products of \(p_i\) summed over \(|A'|\le R\) are bounded by
+\(D^R\prod_i(1+p_i/D)\le D^R\ee^l\).
+At each \(S\) apply the scalar bound and
+\((\sum_{i=1}^m|z_i|)^p\le m^{p-1}\sum_i|z_i|^p\)
+to the distinct visible sets. Sum over \(S\), enlarging each inner
+sum to the full moment. This gives
+\[
+ M_p(P_R)\le \ee^{32l}D^{30R}\sum_{|A'|\le R}M_p(F_{A'})
+ \le\ee^{35l}D^{31R}2^{\delta wR}
+ \le2^{(32a+\delta w)R},
+\]
+since \(\ee^{35l}\le2^R\le D^R\).
+Retain coefficients of \(P_R\) of magnitude at least \(2^{-T}\)
+for \(T=R(w+34a/\delta)\), obtaining \(P'_R\). The discarded mass is
+at most \(2^{-\delta T}M_p(P_R)\le2^{-2aR}\), and \(\|P_R\|_2\le2\)
+bounds the number retained by \(4\cdot2^{2T}\). Adjoining the constant,
+\[
+ \|f-(1-2P'_R)\|_2^2\le8(2^{-32l}+2^{-2aR})\le\eps .
+\]
+Projection can only improve this. The claimed exponent follows since
+\(\delta^{-1}\le4096a\log(4096a+1)\).
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{3pt}
+
+\bibitem{ALWZ}
+R. Alweiss, S. Lovett, K. Wu, and J. Zhang,
+Improved bounds for the sunflower lemma,
+\emph{Ann. of Math.} \textbf{194} (2021), no.~3, 795--815.
+\doi{10.4007/annals.2021.194.3.5}.
+
+\bibitem{BCW}
+T. Bell, S. Chueluecha, and L. Warnke,
+Note on sunflowers, \emph{Discrete Math.} \textbf{344} (2021), no.~7,
+112367. \doi{10.1016/j.disc.2021.112367}. \arxiv{2009.09327}.
+
+\bibitem{CKLS}
+S. Chakraborty, R. Kulkarni, S. V. Lokam, and N. Saurabh,
+\href{https://eccc.weizmann.ac.il/report/2013/052/revision/2/download/}{Upper
+bounds on Fourier entropy}, ECCC TR13-052, rev.~2, 2018.
+
+\bibitem{GMP}
+M. J. Gonz\'alez, P. MacManus, and M. C. Pereyra,
+Further evidence towards the Fourier entropy--influence conjecture,
+preprint, 2026. \arxiv{2606.00246}.
+
+\bibitem{GMR}
+P. Gopalan, R. Meka, and O. Reingold,
+DNF sparsification and a faster deterministic counting algorithm,
+\emph{Comput. Complexity} \textbf{22} (2013), no.~2, 275--310.
+\doi{10.1007/s00037-013-0068-6}.
+
+\bibitem{KLW}
+A. R. Klivans, H. K. Lee, and A. Wan,
+\href{https://www.cs.columbia.edu/~homin/papers/KLW-2010.pdf}{Mansour's
+conjecture is true for random DNF formulas}, in \emph{COLT 2010},
+368--380.
+
+\bibitem{LT}
+V. Lecomte and L.-Y. Tan,
+Sharper bounds on the Fourier concentration of DNFs,
+in \emph{FOCS 2021}, IEEE, 2022, 930--941.
+\doi{10.1109/FOCS52979.2021.00094}. \arxiv{2109.04525}.
+
+\bibitem{LWZ}
+S. Lovett, K. Wu, and J. Zhang,
+Decision list compression by mild random restrictions,
+\emph{J. ACM} \textbf{68} (2021), no.~6, Art.~45, 1--17.
+\doi{10.1145/3485007}. \arxiv{1909.10658}.
+
+\bibitem{LZ}
+S. Lovett and J. Zhang,
+DNF sparsification beyond sunflowers, in \emph{STOC 2019}, 454--460.
+\doi{10.1145/3313276.3316323}.
+
+\bibitem{M94}
+Y. Mansour, Learning Boolean functions via the Fourier transform,
+in \emph{Theoretical Advances in Neural Computation and Learning},
+Kluwer, 1994, 391--424. \doi{10.1007/978-1-4615-2696-4_11}.
+
+\bibitem{M95}
+Y. Mansour, An \(O(n^{\log\log n})\) learning algorithm for DNF under
+the uniform distribution, \emph{J. Comput. System Sci.} \textbf{50}
+(1995), no.~3, 543--550. \doi{10.1006/jcss.1995.1043}.
+
+\bibitem{OD}
+R. O'Donnell, \emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014. \doi{10.1017/CBO9781139814782}.
+
+\bibitem{PS}
+M. Paraashar and N. Saurabh, Fourier entropy bounds via approximations,
+preprint, 2026. \arxiv{2611.06451}.
+
+\bibitem{PW}
+Q. Peng and P. Wu,
+\href{https://github.com/zxcipo753/boolean-fei-quantitative-converse-and-lifting}{Fourier
+entropy under changes of product measure and read-once composition},
+preprint, 2026.
+
+\bibitem{Rao}
+A. Rao, Coding for sunflowers, \emph{Discrete Anal.} 2020, Paper No.~2,
+8~pp. \doi{10.19086/da.11887}.
+
+\bibitem{Sh}
+Y. Shmalo, Fourier entropy of threshold functions and their compositions,
+preprint, 2026. \arxiv{2610.16069}.
+
+\bibitem{Erasure}
+Y. Shmalo, Erasure entropies of sparse linear DNFs,
+Zenodo preprint, 2026. \doi{10.5281/zenodo.24144358}.
+
+\bibitem{Census}
+Y. Shmalo, The Fourier entropy of linear monotone DNFs on few variables,
+Zenodo preprint, 2026. \doi{10.5281/zenodo.24139713}.
+
+\bibitem{OneCoordinate}
+Y. Shmalo, The one-coordinate step in the Fourier entropy--influence
+conjecture, Zenodo preprint, 2026. \doi{10.5281/zenodo.24144325}.
+
+\bibitem{Tal}
+A. Tal, Tight bounds on the Fourier spectrum of \(\mathrm{AC}^0\),
+in \emph{CCC 2017}, LIPIcs \textbf{79}, Art.~15, 1--31.
+\doi{10.4230/LIPIcs.CCC.2017.15}.
+
+\bibitem{WP}
+P. Wu and Q. Peng, Fourier moments and concentration of DNF formulas,
+Zenodo preprint, 2026. \doi{10.5281/zenodo.25051855}.
+
+\end{thebibliography}
+\end{document}

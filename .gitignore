@@ -1,0 +1,11 @@
+BLIND_REFEREE_REPORT_LOCAL_ONLY.md
+release/
+*.log
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.pyc
+.DS_Store

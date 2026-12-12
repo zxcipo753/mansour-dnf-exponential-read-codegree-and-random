@@ -1,0 +1,39 @@
+cff-version: "1.2.0"
+message: "Please cite the manuscript when using these results or the companion verifier."
+type: software
+title: "Fourier concentration of DNFs with overlapping terms"
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+version: "1.0.0"
+date-released: "2026-12-12"
+license: MIT
+repository-code: "https://github.com/zxcipo753/mansour-dnf-exponential-read-codegree-and-random"
+keywords:
+  - Fourier analysis of Boolean functions
+  - Mansour's conjecture
+  - DNF formulas
+  - Fourier entropy
+  - hypercontractivity
+  - hypergraph codegrees
+preferred-citation:
+  type: unpublished
+  languages:
+    - eng
+  title: "Fourier concentration of DNFs with overlapping terms"
+  authors:
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: Peng
+      given-names: Qian
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+      email: "qianpeng@student.unimelb.edu.au"
+  year: 2026
+  date-released: "2026-12-12"
+  url: "https://github.com/zxcipo753/mansour-dnf-exponential-read-codegree-and-random"
